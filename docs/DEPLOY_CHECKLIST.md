@@ -44,8 +44,8 @@
 ## 6. 언어 표시 (2026-08-02 추가)
 
 - [ ] 사이트가 **일본어만** 보이는지 확인 (한글 잔여 없음)
-- [ ] 상단의 언어 선택 메뉴가 숨겨져 있는지 확인
-- [ ] 한국어 복원 방법: `index.html` 스크립트 상단 `FEATURE_KOREAN_UI = false` → `true` 한 글자 변경
+- [x] 한국어 UI 및 언어 전환 기능 완전 폐지(순수 일본어 전용, `public/` 내 한글 0건 검증)
+- [x] 넘버즈3·넘버즈4 분석기(`numbers3.html`, `numbers4.html`) 전 회차(제1회 1994/10/7 ~ 제7134회) 반영 및 월~금 자동업데이트 연동
 
 ## 7. 정책 페이지 (애드센스 심사용, 2026-08-02 추가)
 
@@ -58,7 +58,7 @@
 - [ ] `https://miniloto-navi.com/ads.txt` 접근 시 `google.com, pub-3122957517118825, DIRECT, f08c47fec0942fa0` 확인
 - [ ] 페이지 소스에 `ca-pub-3122957517118825` 로더 확인
 - [ ] 승인 전: 광고 자리가 완전히 숨겨져 있는지 확인 (FEATURE_ADS=false 상태가 정상)
-- [ ] 승인 후: ① `index.html`의 FEATURE_ADS를 true로 변경 ② 광고 단위 slot 3개를 `data-ad-slot` 값에 교체
+- [ ] 승인 후: ① `assets/app.js`의 `FEATURE_ADS`를 `true`로 변경 ② 광고 단위 slot 3개를 `data-ad-slot` 값에 교체
 - [ ] 자세한 순서: `GOOGLE_SETUP_GUIDE.md` 참고
 
 ## 9. 다음 단계

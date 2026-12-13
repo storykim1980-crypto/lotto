@@ -6,21 +6,22 @@
   <title>ページが見つかりません (404) | ミニロト分析ナビ</title>
   <meta name="description" content="お探しのページは見つかりませんでした。ミニロト分析ナビのトップページから各種統計・分析ツールをご利用ください。" />
   <meta name="robots" content="noindex,follow" />
-  <meta name="theme-color" content="#071a33" />
+  <meta name="theme-color" content="#07172b" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f2b705' stroke='%23b7791f' stroke-width='4'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='%23372600'%3Eミ%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/tokens.css?v=19" />
   <style>
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,"Yu Gothic",YuGothic,sans-serif;-webkit-font-smoothing:antialiased;background:linear-gradient(135deg,#071a33,#0b2344 60%,#12365c);color:#fff;padding:24px}
-    .box{width:min(560px,100%);text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:44px 30px;backdrop-filter:blur(10px)}
-    .code{font-size:clamp(64px,18vw,110px);font-weight:900;line-height:1;background:linear-gradient(90deg,#f2b705,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.02em}
-    h1{font-size:20px;margin:16px 0 8px}
-    p{color:#cbd5e1;font-size:14px;line-height:1.8;margin:0 0 24px}
+    body{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 56%,var(--navy-3) 100%);color:#fff;padding:24px}
+    .box{width:min(560px,100%);text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(242,192,65,.28);border-top:4px solid var(--gold-bright);border-radius:var(--radius-lg);padding:44px 32px;backdrop-filter:blur(12px);box-shadow:var(--shadow-lg)}
+    .code{font-size:clamp(68px,18vw,108px);font-weight:900;line-height:1;background:linear-gradient(135deg,#fff5cc 0%,var(--gold-bright) 50%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.03em}
+    h1{font-size:21px;margin:16px 0 8px;color:#fff}
+    p{color:#cbd5e1;font-size:14px;line-height:1.85;margin:0 0 26px}
     .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-    a.btn{display:inline-flex;align-items:center;gap:6px;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#f2b705,#d89b00);color:#3f2600;font-weight:900;text-decoration:none;font-size:14px}
-    a.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+    a.btn{display:inline-flex;align-items:center;gap:6px;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#3a2300;font-weight:900;text-decoration:none;font-size:14px}
+    a.btn.ghost{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.24)}
+    a.btn:hover{filter:brightness(1.06);text-decoration:none}
     .links{margin-top:26px;font-size:12px;color:#94a3b8}
     .links a{color:#cbd5e1}
   </style>
@@ -32,6 +33,9 @@
     <p>URLが変更されたか、ページが移動した可能性があります。<br />トップページから最新の抽選結果・統計分析をご利用ください。</p>
     <div class="btns">
       <a class="btn" href="index.html">ミニロト分析ナビ トップへ</a>
+      <a class="btn ghost" href="numbers3.html">ナンバーズ3分析</a>
+      <a class="btn ghost" href="numbers4.html">ナンバーズ4分析</a>
+      <a class="btn ghost" href="blog/index.html">コラム一覧</a>
       <a class="btn ghost" href="contact.html">お問い合わせ</a>
     </div>
     <div class="links">© 2026 ミニロト分析ナビ · <a href="about.html">このサイトについて</a> · <a href="disclaimer.html">免責事項</a></div>

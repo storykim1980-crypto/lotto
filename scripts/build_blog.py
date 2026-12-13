@@ -30,88 +30,65 @@ NAV_LINKS = [
     ('contact.html', 'お問い合わせ'),
 ]
 
-SHELL_CSS = '''
-:root{--bg:#f3f6fb;--paper:#fff;--ink:#111827;--muted:#64748b;--line:#e2e8f0;--navy:#071a33;--navy2:#10294a;--blue:#2563eb;--red:#e11d48;--gold:#f2b705;--green:#059669;--radius:16px;}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,"Yu Gothic",YuGothic,sans-serif;font-size:15px;line-height:1.9;color:var(--ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"palt";background:linear-gradient(180deg,#f8fafc,#eef3f8);}
-a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
-.topbar-line{height:5px;background:linear-gradient(90deg,var(--red),var(--gold),var(--green),var(--blue))}
-header.site{background:linear-gradient(135deg,var(--navy),#0b2344 60%,#12365c);color:#fff;padding:22px 0}
-header.site .inner{width:min(960px,calc(100% - 32px));margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-.brand:hover{text-decoration:none}
-.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:radial-gradient(circle at 30% 22%,#fff8c7,#f2b705 45%,#b7791f);border:2px solid rgba(255,255,255,.5);flex:0 0 auto}
-.brand b{display:block;color:#fff;font-size:19px;letter-spacing:-.02em;line-height:1.2}
-.brand span{display:block;color:#94a3b8;font-size:11px;margin-top:2px}
-.home-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:13px;font-weight:800;text-decoration:none;transition:.15s}
-.home-btn:hover{background:rgba(255,255,255,.2);text-decoration:none}
-.crumbs{width:min(960px,calc(100% - 32px));margin:14px auto 0;font-size:12px;color:#94a3b8;padding:0 2px}
-.crumbs a{color:#e2e8f0}
-main{width:min(960px,calc(100% - 32px));margin:22px auto 40px}
-article{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 32px rgba(15,23,42,.08);padding:clamp(20px,4vw,44px)}
-article h1{margin:0 0 6px;font-size:clamp(23px,3.6vw,30px);color:var(--navy);letter-spacing:-.02em;line-height:1.35}
-.updated{color:var(--muted);font-size:12px;margin-bottom:18px;display:block}
-article h2{margin:34px 0 10px;padding-left:12px;border-left:5px solid var(--gold);font-size:19px;color:var(--navy)}
-article h3{margin:22px 0 6px;font-size:16px;color:var(--navy2)}
-article p{margin:10px 0}
-article ul,article ol{margin:8px 0 8px 4px;padding-left:22px}
-article li{margin:5px 0}
-.notice{border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.8;margin:16px 0}
-.notice.warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12}
-.notice.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a}
-.notice.ok{background:#ecfdf5;border:1px solid #bbf7d0;color:#065f46}
-table.info{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
-table.info th,table.info td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
-table.info th{width:38%;background:#f8fafc;color:var(--navy);font-weight:800}
-.num-table td,.num-table th{text-align:center}
-.lead{font-size:16px;color:#1f2937;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.cta-box{margin-top:26px;border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#071a33,#12365c);color:#e2e8f0}
-.cta-box b{color:#fff}
-.cta-box a{color:#fcd34d;font-weight:800}
-.owner-note{margin:16px 0;padding:14px 16px;border-radius:14px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:13.5px;color:#334155;line-height:1.8}
-.owner-note::before{content:"✍ 運営メモ";display:block;font-weight:900;color:var(--red);margin-bottom:4px;font-size:12px;letter-spacing:.06em}
-footer.site{background:linear-gradient(180deg,#0b2344,var(--navy));color:#cbd5e1;border-top:4px solid var(--gold);margin-top:40px}
-footer.site .inner{width:min(960px,calc(100% - 32px));margin:0 auto;padding:26px 0 10px}
-footer.site nav{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.12)}
-footer.site nav a{color:#cbd5e1}
-footer.site nav a:hover{color:#fff}
-footer.site .legal{padding:14px 0 20px;font-size:11.5px;color:#94a3b8;line-height:1.8}
-footer.site .legal a{color:#cbd5e1}
-@media (max-width:640px){
-  body{font-size:14px}
-  header.site .inner{flex-direction:column;align-items:flex-start;gap:12px}
-  .home-btn{width:100%;justify-content:center}
-  article{border-radius:16px}
-  table.info th{width:42%}
-  footer.site nav{flex-direction:column;gap:8px}
-}
-'''
-
-SVG_LOGO = ('<svg viewBox="0 0 48 48" style="width:62%;height:62%" aria-hidden="true">'
-            '<circle cx="16.5" cy="29.5" r="12.5" fill="#fffdf5" stroke="#3f2600" stroke-width="3.4"/>'
-            '<circle cx="12" cy="25" r="3.4" fill="#f2c94c"/>'
-            '<text x="16.5" y="34.8" text-anchor="middle" font-size="14.5" font-weight="900" fill="#3f2600" font-family="sans-serif">ミ</text>'
-            '<path d="M26.5 21.5 L32.5 15.5 L36.5 19 L45 9.5" fill="none" stroke="#3f2600" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>'
-            '<path d="M37 9.5 h8 v8" fill="none" stroke="#3f2600" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>'
-            '</svg>')
+SVG_LOGO = (
+    '<svg viewBox="0 0 48 48" style="width:64%;height:64%" aria-hidden="true">'
+    '<circle cx="17" cy="28.5" r="12.5" fill="#fffdf5" stroke="#1b2a41" stroke-width="3.2"/>'
+    '<circle cx="12" cy="23.5" r="3" fill="#e8b90a"/>'
+    '<text x="17" y="34.2" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1b2a41">ミ</text>'
+    '<rect x="30.5" y="32" width="4.4" height="9" rx="1.6" fill="#1b2a41"/>'
+    '<rect x="36.7" y="25" width="4.4" height="16" rx="1.6" fill="#1b2a41"/>'
+    '<rect x="42.9" y="18" width="4.4" height="23" rx="1.6" fill="#1b2a41"/>'
+    '</svg>'
+)
 
 
 def shell(filename: str, title: str, desc: str, crumb_inner: str, h1: str,
-          date_pub: str, body: str) -> None:
-    nav = '\n        '.join(f'<a href="../{h}">{l}</a>' for h, l in NAV_LINKS)
-    nav += '\n        <a href="index.html">コラム一覧</a>'
-    ld = ('{\n    "@context": "https://schema.org",\n    "@type": "Article",\n'
-          f'    "headline": "{title}",\n    "description": "{desc}",\n'
-          f'    "image": "{DOMAIN}/og-image.jpg",\n    "datePublished": "{date_pub}",\n'
-          f'    "dateModified": "{date_pub}",\n'
-          '    "author": {"@type": "Organization", "name": "ミニロト分析ナビ運営事務局"},\n'
-          f'    "publisher": {{"@type": "Organization", "name": "ミニロト分析ナビ運営事務局", "url": "{DOMAIN}/"}},\n'
-          f'    "mainEntityOfPage": "{DOMAIN}/blog/{filename}",\n    "inLanguage": "ja"\n  }}')
+          date_pub: str, body: str, category_label: str = 'コラム') -> None:
+    is_index = (filename == 'index.html')
+    og_type = 'website' if is_index else 'article'
+    crumb_items = [
+        {"@type": "ListItem", "position": 1, "name": "ホーム", "item": f"{DOMAIN}/"},
+        {"@type": "ListItem", "position": 2, "name": "コラム一覧", "item": f"{DOMAIN}/blog/index.html"},
+    ]
+    if not is_index:
+        crumb_items.append({"@type": "ListItem", "position": 3, "name": title, "item": f"{DOMAIN}/blog/{filename}"})
+    main_entity = (
+        {
+            "@type": "CollectionPage",
+            "name": title,
+            "description": desc,
+            "url": f"{DOMAIN}/blog/{filename}",
+            "inLanguage": "ja",
+            "publisher": {"@type": "Organization", "name": "ミニロト分析ナビ運営事務局", "url": f"{DOMAIN}/"},
+        }
+        if is_index else
+        {
+            "@type": "Article",
+            "headline": title,
+            "description": desc,
+            "image": f"{DOMAIN}/og-image.jpg",
+            "datePublished": date_pub,
+            "dateModified": date_pub,
+            "author": {"@type": "Organization", "name": "ミニロト分析ナビ運営事務局"},
+            "publisher": {"@type": "Organization", "name": "ミニロト分析ナビ運営事務局", "url": f"{DOMAIN}/"},
+            "mainEntityOfPage": f"{DOMAIN}/blog/{filename}",
+            "inLanguage": "ja",
+        }
+    )
+    import json as _json
+    ld = _json.dumps(
+        {"@context": "https://schema.org", "@graph": [main_entity, {"@type": "BreadcrumbList", "itemListElement": crumb_items}]},
+        ensure_ascii=False,
+        indent=2,
+    )
+
     def _jdate(iso: str) -> str:
         y, m, d = iso.split('-')
         return f'{int(y)}年{int(m)}月{int(d)}日'
+
     pub_j = _jdate(date_pub)
-    mod_j = _jdate(date_pub)
+    index_btn = '' if filename == 'index.html' else '<a class="home-btn" href="index.html">コラム一覧</a>'
+
     html = f'''<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -121,53 +98,99 @@ def shell(filename: str, title: str, desc: str, crumb_inner: str, h1: str,
   <meta name="description" content="{desc}" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
   <link rel="canonical" href="{DOMAIN}/blog/{filename}" />
-  <meta name="theme-color" content="#071a33" />
-  <meta property="og:type" content="article" />
+  <meta name="theme-color" content="#07172b" />
+  <meta property="og:type" content="{og_type}" />
+  <meta property="og:site_name" content="ミニロト分析ナビ" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{desc}" />
   <meta property="og:url" content="{DOMAIN}/blog/{filename}" />
   <meta property="og:image" content="{DOMAIN}/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f2b705' stroke='%23b7791f' stroke-width='4'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='%23372600'%3Eミ%3C/text%3E%3C/svg%3E" />
   <script type="application/ld+json">
   {ld}
   </script>
-  <style>{SHELL_CSS}</style>
+  <link rel="stylesheet" href="../assets/tokens.css?v=19" />
+  <link rel="stylesheet" href="../assets/subpage.css?v=19" />
 </head>
 <body>
+<a class="skip-link" href="#mainContent">メインコンテンツへ移動</a>
 <div class="topbar-line"></div>
 <header class="site">
-  <div class="inner">
-    <a class="brand" href="../index.html"><span class="logo">{SVG_LOGO}</span><span><b>ミニロト分析ナビ</b><span>MINILOTO ANALYSIS NAVI · miniloto-navi.com</span></span></a>
-    <a class="home-btn" href="../index.html">← ホームに戻る</a>
+  <div class="sub-wrap">
+    <div class="inner">
+      <a class="brand" href="../index.html"><span class="logo brand-crest">{SVG_LOGO}</span><span><b>ミニロト分析ナビ</b><span>MINILOTO &amp; NUMBERS ANALYSIS NAVI · miniloto-navi.com</span></span></a>
+      <div class="header-actions">
+        <a class="home-btn subtle" href="../numbers3.html">ナンバーズ3</a>
+        <a class="home-btn subtle" href="../numbers4.html">ナンバーズ4</a>
+        {index_btn}
+        <a class="home-btn primary" href="../index.html">ミニロト分析へ →</a>
+      </div>
+    </div>
+    <nav class="crumbs" aria-label="パンくず"><a href="../index.html">ホーム</a> &gt; {crumb_inner}</nav>
   </div>
-  <nav class="crumbs" aria-label="パンくず"><a href="../index.html">ホーム</a> &gt; {crumb_inner}</nav>
 </header>
-<main>
-  <article>
+<main id="mainContent" class="sub-wrap sub-main">
+  <article class="doc-card">
+    <div class="article-meta-row">
+      <span class="cat-pill">{category_label}</span>
+    </div>
     <h1>{h1}</h1>
     <span class="updated">公開日：{pub_j} ｜ ミニロト分析ナビ運営事務局</span>
 {body}
   </article>
 </main>
-<footer class="site">
-  <div class="inner">
-    <nav>
-        {nav}
-    </nav>
-    <div class="legal">
-      当サイトはミニロトに関する<b>統計情報のみを提供する非公式の情報サイト</b>です。当選を保証するものではありません。購入・換金の前には必ず<a href="https://www.mizuhobank.co.jp/takarakuji/check/loto/miniloto/index.html" target="_blank" rel="noopener noreferrer">公式発表（みずほ銀行）</a>をご確認ください。<br />
-      © 2026 ミニロト分析ナビ運営事務局 · お問い合わせ：<a href="mailto:{EMAIL}">{EMAIL}</a>
+<footer class="site-footer">
+  <div class="sub-wrap footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <div class="footer-logo brand-crest">{SVG_LOGO}</div>
+          <div>
+            <b>ミニロト分析ナビ</b>
+            <span>MINILOTO ANALYSIS NAVI · miniloto-navi.com</span>
+          </div>
+        </div>
+        <p class="footer-about">日本ミニロトおよびナンバーズ3・ナンバーズ4の過去全回データ・出現統計・バックテスト・カバレッジ設計・マークシート印刷を無料で提供する非公式の統計分析ツールです。当選を保証するものではなく、透明なデータによる判断支援を目的としています。</p>
+      </div>
+      <div>
+        <h4>サイト案内</h4>
+        <ul>
+          <li><a href="../index.html">ミニロト分析ツール（トップ）</a></li>
+          <li><a href="../numbers3.html">ナンバーズ3分析ナビ</a></li>
+          <li><a href="../numbers4.html">ナンバーズ4分析ナビ</a></li>
+          <li><a href="index.html">コラム・読みもの一覧</a></li>
+          <li><a href="../about.html">このサイトについて・運営者情報</a></li>
+          <li><a href="../contact.html">お問い合わせ</a></li>
+          <li><a href="../ads-policy.html">広告について</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>ポリシー・公式</h4>
+        <ul>
+          <li><a href="../privacy.html">プライバシーポリシー</a></li>
+          <li><a href="../terms.html">利用規約</a></li>
+          <li><a href="../cookies.html">クッキーポリシー</a></li>
+          <li><a href="../disclaimer.html">免責事項</a></li>
+          <li><a href="https://www.mizuhobank.co.jp/takarakuji/check/loto/miniloto/index.html" target="_blank" rel="noopener noreferrer">公式発表（みずほ銀行）</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 ミニロト分析ナビ運営事務局 · 非公式の統計ツール · 当選保証なし</div>
+      <div>お問い合わせ：<a href="mailto:{EMAIL}">{EMAIL}</a></div>
     </div>
   </div>
 </footer>
+<script src="../assets/subpage.js?v=19" defer></script>
 </body>
 </html>
 '''
     (BLOG / filename).write_text(html, encoding='utf-8')
-
 
 ARTICLES = []
 def A(file, date, title, desc, cat):
@@ -868,6 +891,14 @@ def related_block(file: str, cat: str) -> str:
     links = ' ｜ '.join(f'<a href="{f}">{TITLE_OF[f]}</a>' for f in others[:3])
     return f'    <div class="related"><b>関連コラム</b>：{links}</div>\n'
 
+STANDALONE_ARTICLES = [
+    dict(file='bonus-number-role.html', date='2026-08-05', title='ボーナス数字とは？「6個目」の役割を整理', desc='ミニロトのボーナス数字は2等判定にだけ使われます。本数字との違い、確率への影響、統計上の見方をわかりやすく整理。', cat='基本'),
+    dict(file='odd-even-analysis.html', date='2026-08-05', title='奇数と偶数のバランスは意味がある？全1,400回で検証', desc='ミニロトの奇数・偶数比率を過去全回データで検証。理論値と実測値のズレやバランス選びの意味を解説。', cat='実録'),
+    dict(file='repeat-numbers-analysis.html', date='2026-08-05', title='前回と同じ数字はどのくらい出る？全1,399ペアで検証', desc='直前回からの引っ張り数字（リピート数字）の出現率を過去全回で検証し、理論確率と比較します。', cat='実録'),
+    dict(file='sum-analysis.html', date='2026-08-05', title='合計値はどこに集まる？全1,400回を分布で分析', desc='ミニロト本数字5個の合計値分布を全回データで集計。よく出るゾーンと極端な合計値の確率を解説。', cat='実録'),
+    dict(file='zone-analysis.html', date='2026-08-05', title='数字は3ゾーンにどう散らばる？全1,400回の分布', desc='1〜10・11〜20・21〜31の3ゾーン配分を過去全回で検証。偏りやすいパターンと均等配分の実測値。', cat='実録'),
+]
+
 def generate() -> None:
     for a in ARTICLES:
         f = a['file']
@@ -880,43 +911,83 @@ def generate() -> None:
         body = body + related_block(f, a['cat'])
         shell(f, a['title'], a['desc'],
               f'<a href="index.html">コラム</a> &gt; {a["title"]}',
-              a['title'], a['date'], body)
+              a['title'], a['date'], body, CAT_LABELS.get(a['cat'], 'コラム'))
 
-    # 목록 페이지 (카테고리別)
+    # 목록 페이지 (카테고리別 + 인터랙티브 필터·검색)
     groups = []
+    all_articles = ARTICLES + [x for x in STANDALONE_ARTICLES if (BLOG / x['file']).exists()]
     for cat in ['基本', '実録', '実践']:
         cards = []
-        for a in [x for x in ARTICLES if x['cat'] == cat]:
-            cards.append(f'''      <div class="method-card">
-        <span class="badge">コラム</span>
-        <b>{a['title']}</b>
-        <p>{a['desc']}</p>
+        for a in [x for x in all_articles if x['cat'] == cat]:
+            cards.append(f'''      <div class="method-card" data-cat="{cat}" data-text="{a['title']} {a['desc']}">
+        <div>
+          <span class="badge">{CAT_LABELS[cat]}</span>
+          <b>{a['title']}</b>
+          <p>{a['desc']}</p>
+        </div>
         <a href="{a['file']}">この記事を読む →</a>
       </div>''')
-        groups.append(f'''    <h2>{CAT_LABELS[cat]}</h2>
-    <div class="blog-grid">
+        groups.append(f'''    <section class="blog-group" data-group="{cat}">
+      <h2>{CAT_LABELS[cat]}</h2>
+      <div class="blog-grid">
 {chr(10).join(cards)}
-    </div>''')
+      </div>
+    </section>''')
     groups_html = '\n'.join(groups)
 
     index_body = f'''
-    <p class="lead">ミニロトのルール・確率・統計の読み方・検証方法・健全な楽しみ方を、運営が一つずつ文章で解説するコラムです。全{len(ARTICLES)}本。随時追加していきます。</p>
-    <style>
-      .method-card{{padding:14px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 12px rgba(15,23,42,.035)}}
-      .method-card b{{display:block;color:var(--navy);font-size:15px;line-height:1.5}}
-      .method-card p{{margin:7px 0 10px;color:var(--muted);font-size:12.5px;line-height:1.6}}
-      .method-card .badge{{display:inline-flex;margin-bottom:8px;padding:3px 9px;border-radius:999px;background:#fff7ed;border:1px solid #fde68a;color:#92400e;font-size:11px;font-weight:800}}
-      .blog-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 22px}}
-      @media(max-width:640px){{.blog-grid{{grid-template-columns:1fr}}}}
-    </style>
+    <p class="lead">ミニロトのルール・確率・統計の読み方・検証方法・健全な楽しみ方を、運営が一つずつ文章で解説するコラムです。全{len(all_articles)}本。カテゴリ絞り込みやキーワード検索で気になる記事を探せます。</p>
+    <div class="blog-controls">
+      <div class="blog-filters" role="tablist" aria-label="カテゴリ絞り込み">
+        <button class="filter-chip active" type="button" data-filter="all">すべて ({len(all_articles)})</button>
+        <button class="filter-chip" type="button" data-filter="基本">基礎知識</button>
+        <button class="filter-chip" type="button" data-filter="実録">データ実録</button>
+        <button class="filter-chip" type="button" data-filter="実践">実践・検証・ルール</button>
+      </div>
+      <input id="blogSearch" class="blog-search" type="search" placeholder="キーワードで記事を検索..." aria-label="コラム検索" />
+    </div>
 {groups_html}
+    <div id="blogEmpty" class="notice info" style="display:none">該当するコラムが見つかりませんでした。検索語を変えるか「すべて」を選択してください。</div>
     <div class="cta-box"><b>分析ツールはこちら</b><br />コラムで紹介している統計・バックテスト・カバレッジはすべて<a href="../index.html">トップページのツール</a>で無料公開中です。</div>
+    <script>
+      (function(){{
+        var activeCat = 'all';
+        var searchEl = document.getElementById('blogSearch');
+        var emptyEl = document.getElementById('blogEmpty');
+        function applyFilter(){{
+          var q = (searchEl && searchEl.value || '').trim().toLowerCase();
+          var visibleTotal = 0;
+          document.querySelectorAll('.blog-group').forEach(function(group){{
+            var gCat = group.getAttribute('data-group');
+            var count = 0;
+            group.querySelectorAll('.method-card').forEach(function(card){{
+              var txt = (card.getAttribute('data-text') || '').toLowerCase();
+              var okCat = activeCat === 'all' || gCat === activeCat;
+              var okQ = !q || txt.indexOf(q) !== -1;
+              var show = okCat && okQ;
+              card.style.display = show ? '' : 'none';
+              if(show) count++;
+            }});
+            group.style.display = count ? '' : 'none';
+            visibleTotal += count;
+          }});
+          if(emptyEl) emptyEl.style.display = visibleTotal ? 'none' : '';
+        }}
+        document.querySelectorAll('.filter-chip').forEach(function(btn){{
+          btn.addEventListener('click', function(){{
+            activeCat = btn.getAttribute('data-filter');
+            document.querySelectorAll('.filter-chip').forEach(function(b){{ b.classList.toggle('active', b === btn); }});
+            applyFilter();
+          }});
+        }});
+        if(searchEl) searchEl.addEventListener('input', applyFilter);
+      }})();
+    </script>
 '''
     shell('index.html', 'コラム一覧', 'ミニロトのルール・確率・統計の読み方・検証・健全な楽しみ方を解説するコラム一覧。',
-          'コラム一覧', 'コラム・読みもの', '2026-08-04', index_body)
+          'コラム一覧', 'コラム・読みもの', '2026-08-04', index_body, '全' + str(len(all_articles)) + '記事')
 
 
 if __name__ == '__main__':
     generate()
     print(f'BLOG DONE: {len(ARTICLES)} articles + index → {BLOG}')
-

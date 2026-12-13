@@ -274,6 +274,12 @@ def save(rows: list[dict[str, Any]], meta: dict[str, Any]) -> None:
                 r.get("prizes", {}).get("r1", 0), r.get("prizes", {}).get("r2", 0), r.get("prizes", {}).get("r3", 0), r.get("prizes", {}).get("r4", 0),
             ])
     META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    fallback_js = ROOT / "assets" / "fallback-data.js"
+    if fallback_js.parent.exists():
+        fallback_js.write_text(
+            "window.MINILOTO_FALLBACK_DATA=" + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";\n",
+            encoding="utf-8",
+        )
 
 
 def main() -> None:

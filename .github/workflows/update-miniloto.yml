@@ -39,7 +39,7 @@ jobs:
         run: |
           git config user.name "miniloto-analysis-bot"
           git config user.email "miniloto-bot@example.com"
-          git add data/results.json data/results.csv data/last_updated.json
+          git add data/results.json data/results.csv data/last_updated.json assets/fallback-data.js
           if git diff --cached --quiet; then
             echo "No data changes."
           else

@@ -24,6 +24,8 @@ DOMAIN = "https://miniloto-navi.com"
 # 공개할 HTML 페이지 목록 (메인 + 정책/안내) — 사이트맵에 포함
 PAGES = [
     ("index.html",      "1.0",  "weekly"),
+    ("numbers3.html",   "0.9",  "daily"),
+    ("numbers4.html",   "0.9",  "daily"),
     ("about.html",      "0.5",  "monthly"),
     ("privacy.html",    "0.4",  "yearly"),
     ("terms.html",      "0.4",  "yearly"),
@@ -34,7 +36,7 @@ PAGES = [
 ]
 
 # 사이트맵에는 넣지 않지만 배포는 필요한 파일
-EXTRA_FILES = ["404.html", "og-image.jpg"]
+EXTRA_FILES = ["404.html", "og-image.jpg", "google070dfffc762f16cb.html", "CNAME"]
 
 # Google AdSense 게시자 ID (ads.txt 는 도메인 루트 /ads.txt 로 접근 가능해야 함)
 ADS_PUB_ID = "pub-3122957517118825"
@@ -68,10 +70,18 @@ def main() -> None:
             else:
                 blog_urls.append((f"blog/{f.name}", "0.7", "monthly"))
 
+    assets_src = ROOT / "assets"
+    if assets_src.exists():
+        for f in sorted(assets_src.rglob("*")):
+            if f.is_file():
+                copy_file(f, PUBLIC / "assets" / f.relative_to(assets_src))
+
     data_src = ROOT / "data"
     data_dst = PUBLIC / "data"
     data_dst.mkdir(parents=True, exist_ok=True)
-    for name in ["results.json", "results.csv", "last_updated.json"]:
+    for name in ["results.json", "results.csv", "last_updated.json", "numbers3.json", "numbers3.csv", "numbers4.json", "numbers4.csv", "numbers_last_updated.json"]:
+        if not (data_src / name).exists():
+            continue
         copy_file(data_src / name, data_dst / name)
 
     (PUBLIC / "ads.txt").write_text(
@@ -116,15 +126,28 @@ def main() -> None:
 /index.html
   Cache-Control: no-cache
 
+/numbers3.html
+  Cache-Control: no-cache
+
+/numbers4.html
+  Cache-Control: no-cache
+
 /ads.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=86400
+
+/assets/*
+  Cache-Control: public, max-age=604800
 
 /data/*
   Cache-Control: no-cache, no-store, must-revalidate
 """,
         encoding="utf-8",
     )
+
+    # Keep root deployment config files in sync for GitHub Pages / root deploys
+    for sync_name in ["ads.txt", "robots.txt", "sitemap.xml", "_headers"]:
+        copy_file(PUBLIC / sync_name, ROOT / sync_name)
 
     print(f"Built {PUBLIC}")
     for p in sorted(PUBLIC.rglob('*')):
