@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>カバレッジ設計入門 — 少ない枚数で広くカバーする考え方 | コラム | ミニロト分析ナビ</title>
+  <meta name="description" content="複数口を組み合わせて広範囲を押さえるウィーリングの基礎と、枚数とのトレードオフ。ツールの使い方つき。" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+  <link rel="canonical" href="https://miniloto-navi.com/blog/coverage.html" />
+  <meta name="theme-color" content="#07172b" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ミニロト分析ナビ" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:title" content="カバレッジ設計入門 — 少ない枚数で広くカバーする考え方" />
+  <meta property="og:description" content="複数口を組み合わせて広範囲を押さえるウィーリングの基礎と、枚数とのトレードオフ。ツールの使い方つき。" />
+  <meta property="og:url" content="https://miniloto-navi.com/blog/coverage.html" />
+  <meta property="og:image" content="https://miniloto-navi.com/og-image.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f2b705' stroke='%23b7791f' stroke-width='4'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='%23372600'%3Eミ%3C/text%3E%3C/svg%3E" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "カバレッジ設計入門 — 少ない枚数で広くカバーする考え方",
+      "description": "複数口を組み合わせて広範囲を押さえるウィーリングの基礎と、枚数とのトレードオフ。ツールの使い方つき。",
+      "image": "https://miniloto-navi.com/og-image.jpg",
+      "datePublished": "2026-08-04",
+      "dateModified": "2026-08-04",
+      "author": {
+        "@type": "Organization",
+        "name": "ミニロト分析ナビ運営事務局"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "ミニロト分析ナビ運営事務局",
+        "url": "https://miniloto-navi.com/"
+      },
+      "mainEntityOfPage": "https://miniloto-navi.com/blog/coverage.html",
+      "inLanguage": "ja"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ホーム",
+          "item": "https://miniloto-navi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "コラム一覧",
+          "item": "https://miniloto-navi.com/blog/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "カバレッジ設計入門 — 少ない枚数で広くカバーする考え方",
+          "item": "https://miniloto-navi.com/blog/coverage.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css?v=19" />
+  <link rel="stylesheet" href="../assets/subpage.css?v=19" />
+</head>
+<body>
+<a class="skip-link" href="#mainContent">メインコンテンツへ移動</a>
+<div class="topbar-line"></div>
+<header class="site">
+  <div class="sub-wrap">
+    <div class="inner">
+      <a class="brand" href="../index.html"><span class="logo brand-crest"><svg viewBox="0 0 48 48" style="width:64%;height:64%" aria-hidden="true"><circle cx="17" cy="28.5" r="12.5" fill="#fffdf5" stroke="#1b2a41" stroke-width="3.2"/><circle cx="12" cy="23.5" r="3" fill="#e8b90a"/><text x="17" y="34.2" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1b2a41">ミ</text><rect x="30.5" y="32" width="4.4" height="9" rx="1.6" fill="#1b2a41"/><rect x="36.7" y="25" width="4.4" height="16" rx="1.6" fill="#1b2a41"/><rect x="42.9" y="18" width="4.4" height="23" rx="1.6" fill="#1b2a41"/></svg></span><span><b>ミニロト分析ナビ</b><span>MINILOTO &amp; NUMBERS ANALYSIS NAVI · miniloto-navi.com</span></span></a>
+      <div class="header-actions">
+        <a class="home-btn subtle" href="../numbers3.html">ナンバーズ3</a>
+        <a class="home-btn subtle" href="../numbers4.html">ナンバーズ4</a>
+        <a class="home-btn" href="index.html">コラム一覧</a>
+        <a class="home-btn primary" href="../index.html">ミニロト分析へ →</a>
+      </div>
+    </div>
+    <nav class="crumbs" aria-label="パンくず"><a href="../index.html">ホーム</a> &gt; <a href="index.html">コラム</a> &gt; カバレッジ設計入門 — 少ない枚数で広くカバーする考え方</nav>
+  </div>
+</header>
+<main id="mainContent" class="sub-wrap sub-main">
+  <article class="doc-card">
+    <div class="article-meta-row">
+      <span class="cat-pill">実践・検証・ルール</span>
+    </div>
+    <h1>カバレッジ設計入門 — 少ない枚数で広くカバーする考え方</h1>
+    <span class="updated">公開日：2026年8月4日 ｜ ミニロト分析ナビ運営事務局</span>
+
+    <p class="lead">同じ予算でも、買う組合せの作り方で「数字のカバー範囲」は変わります。海外で「ウィーリング」と呼ばれる考え方を、ミニロト向けにわかりやすく紹介します。</p>
+
+    <h2>カバレッジとは</h2>
+    <p>たとえば10個の気になる数字があるとき、5個選びの組合せは全部で252通り。全部買うと50,400円です。カバレッジ設計は、<b>その一部だけ買っても「3個一致以上」などの条件をできるだけ広く満たす</b>ように組合せを選ぶ技術です。</p>
+
+    <h2>メリットと限界</h2>
+    <ul>
+      <li><b>メリット</b>：少ない枚数で広い数字範囲を押さえられる。小当たりの取りこぼしを減らせる。</li>
+      <li><b>限界</b>：1等の理論確率は買う枚数に比例。カバレッジは「当たりやすさの配分を整える」もので、確率そのものを増やす魔法ではありません。</li>
+    </ul>
+
+    <h2>当サイトのカバレッジツールの使い方</h2>
+    <ol>
+      <li>候補数字（例：10〜14個）を入力します。</li>
+      <li>「3個組カバー」「4個組カバー」など目標の強さを選びます。</li>
+      <li>生成された組合せとカバー率を確認し、予算内のものだけマークシート印刷に追加します。</li>
+    </ol>
+    <div class="notice warn">カバー率が高い＝当選を保証する、ではありません。理論確率は常に「枚数 ÷ 169,911」で決まります。予算上限は<a href="responsible-play.html">予算管理の記事</a>も参考に。</div>
+
+    
+    <h2>候補数と総組合せの予算感</h2>
+    <table class="info num-table">
+      <tr><th>候補数字</th><th>全部買う組合せ数</th><th>全部買う費用</th></tr>
+      <tr><td>10個</td><td>252通り</td><td>50,400円</td></tr>
+      <tr><td>12個</td><td>792通り</td><td>158,400円</td></tr>
+      <tr><td>14個</td><td>2,002通り</td><td>400,400円</td></tr>
+    </table>
+    <p>この表を見ると「全部買い」が簡単に破綻するのが一目瞭然。だから一部を選ぶカバレッジが発明されたわけですが、選んだ一部で1等が外れれば素通りです。カバレッジは<b>小当たりの効率化あってこそ</b>の技術、という位置づけを間違えないようにしましょう。</p>
+<div class="cta-box"><b>試してみる</b><br /><a href="../index.html">カバレッジメニュー</a>で、候補数字から最適な組合せセットを自動設計できます。</div>
+    <div class="related"><b>関連コラム</b>：<a href="quickpick-vs-jisen.html">クイックピックと自選、結局どちらがいいのか</a> ｜ <a href="avoid-patterns.html">できれば避けたい組合せパターン（分割リスクの話）</a> ｜ <a href="backtest.html">バックテストで選び方を検証する方法</a></div>
+
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="sub-wrap footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <div class="footer-logo brand-crest"><svg viewBox="0 0 48 48" style="width:64%;height:64%" aria-hidden="true"><circle cx="17" cy="28.5" r="12.5" fill="#fffdf5" stroke="#1b2a41" stroke-width="3.2"/><circle cx="12" cy="23.5" r="3" fill="#e8b90a"/><text x="17" y="34.2" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1b2a41">ミ</text><rect x="30.5" y="32" width="4.4" height="9" rx="1.6" fill="#1b2a41"/><rect x="36.7" y="25" width="4.4" height="16" rx="1.6" fill="#1b2a41"/><rect x="42.9" y="18" width="4.4" height="23" rx="1.6" fill="#1b2a41"/></svg></div>
+          <div>
+            <b>ミニロト分析ナビ</b>
+            <span>MINILOTO ANALYSIS NAVI · miniloto-navi.com</span>
+          </div>
+        </div>
+        <p class="footer-about">日本ミニロトおよびナンバーズ3・ナンバーズ4の過去全回データ・出現統計・バックテスト・カバレッジ設計・マークシート印刷を無料で提供する非公式の統計分析ツールです。当選を保証するものではなく、透明なデータによる判断支援を目的としています。</p>
+      </div>
+      <div>
+        <h4>サイト案内</h4>
+        <ul>
+          <li><a href="../index.html">ミニロト分析ツール（トップ）</a></li>
+          <li><a href="../numbers3.html">ナンバーズ3分析ナビ</a></li>
+          <li><a href="../numbers4.html">ナンバーズ4分析ナビ</a></li>
+          <li><a href="index.html">コラム・読みもの一覧</a></li>
+          <li><a href="../about.html">このサイトについて・運営者情報</a></li>
+          <li><a href="../contact.html">お問い合わせ</a></li>
+          <li><a href="../ads-policy.html">広告について</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>ポリシー・公式</h4>
+        <ul>
+          <li><a href="../privacy.html">プライバシーポリシー</a></li>
+          <li><a href="../terms.html">利用規約</a></li>
+          <li><a href="../cookies.html">クッキーポリシー</a></li>
+          <li><a href="../disclaimer.html">免責事項</a></li>
+          <li><a href="https://www.mizuhobank.co.jp/takarakuji/check/loto/miniloto/index.html" target="_blank" rel="noopener noreferrer">公式発表（みずほ銀行）</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 ミニロト分析ナビ運営事務局 · 非公式の統計ツール · 当選保証なし</div>
+      <div>お問い合わせ：<a href="mailto:storykim1980@gmail.com">storykim1980@gmail.com</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/subpage.js?v=19" defer></script>
+</body>
+</html>

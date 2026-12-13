@@ -1,0 +1,151 @@
+/* =========================================================
+   ナンバーズ3・ナンバーズ4 分析ナビ — Dedicated Visual Tokens
+   Extends assets/tokens.css & assets/app.css (Refined Navy + Gold)
+   ========================================================= */
+
+/* Header Game Switcher Strip */
+.game-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.game-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.game-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  text-decoration: none;
+}
+.game-pill.active {
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  color: #3a2300;
+  box-shadow: 0 3px 10px rgba(217, 160, 28, 0.28);
+}
+
+/* Precision Metallic Digit Plaques */
+.digit-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.digit-tile {
+  width: 46px;
+  height: 54px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(165deg, var(--navy-2) 0%, var(--navy) 100%);
+  color: var(--gold-bright);
+  border: 1.5px solid rgba(242, 192, 65, 0.55);
+  box-shadow: 0 8px 18px rgba(7, 23, 43, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-size: 24px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.digit-tile.sm {
+  width: 30px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 15px;
+  border-width: 1px;
+  box-shadow: 0 3px 8px rgba(7, 23, 43, 0.14);
+}
+.digit-tile.hit {
+  background: linear-gradient(165deg, var(--green-bright), var(--green));
+  color: #ffffff;
+  border-color: var(--green-line);
+}
+.digit-tile.pos-label-wrap {
+  position: relative;
+}
+.digit-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.digit-pos {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+/* 5-tier Prize Strip for Numbers 3 & 4 */
+.n-prize-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.n-prize-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+}
+.n-prize-card b {
+  display: block;
+  color: var(--gold-dark);
+  font-size: 11px;
+  font-weight: 800;
+}
+.n-prize-card .yen {
+  display: block;
+  margin-top: 3px;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 900;
+}
+.n-prize-card .units {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Digit 0-9 Heatmap Table */
+.hm-pos-table th, .hm-pos-table td {
+  text-align: center;
+  padding: 9px 7px;
+  font-variant-numeric: tabular-nums;
+}
+.hm-pos-table td.hm-hi { background: rgba(217, 160, 28, 0.24); color: var(--navy); font-weight: 900; }
+.hm-pos-table td.hm-mid { background: rgba(26, 55, 97, 0.08); color: var(--navy); font-weight: 700; }
+.hm-pos-table td.hm-lo { background: var(--paper-2); color: var(--muted); }
+
+/* Pattern Analysis Highlight Box */
+.pattern-result-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+  .pattern-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .game-switcher { width: 100%; justify-content: space-between; overflow-x: auto; }
+  .game-pill { padding: 5px 10px; font-size: 11.5px; }
+  .digit-tile { width: 40px; height: 48px; font-size: 21px; }
+  .digit-tile.sm { width: 26px; height: 30px; font-size: 13.5px; }
+  .pattern-result-grid { grid-template-columns: 1fr; }
+}

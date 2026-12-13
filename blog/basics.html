@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ミニロトの基本ルールと確率の仕組み | コラム | ミニロト分析ナビ</title>
+  <meta name="description" content="1〜31から5個を選ぶミニロトのルール、等級の条件、組合せ169,911通りと各等の理論確率を初心者向けに整理しました。" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+  <link rel="canonical" href="https://miniloto-navi.com/blog/basics.html" />
+  <meta name="theme-color" content="#07172b" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ミニロト分析ナビ" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:title" content="ミニロトの基本ルールと確率の仕組み" />
+  <meta property="og:description" content="1〜31から5個を選ぶミニロトのルール、等級の条件、組合せ169,911通りと各等の理論確率を初心者向けに整理しました。" />
+  <meta property="og:url" content="https://miniloto-navi.com/blog/basics.html" />
+  <meta property="og:image" content="https://miniloto-navi.com/og-image.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f2b705' stroke='%23b7791f' stroke-width='4'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='%23372600'%3Eミ%3C/text%3E%3C/svg%3E" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "ミニロトの基本ルールと確率の仕組み",
+      "description": "1〜31から5個を選ぶミニロトのルール、等級の条件、組合せ169,911通りと各等の理論確率を初心者向けに整理しました。",
+      "image": "https://miniloto-navi.com/og-image.jpg",
+      "datePublished": "2026-08-04",
+      "dateModified": "2026-08-04",
+      "author": {
+        "@type": "Organization",
+        "name": "ミニロト分析ナビ運営事務局"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "ミニロト分析ナビ運営事務局",
+        "url": "https://miniloto-navi.com/"
+      },
+      "mainEntityOfPage": "https://miniloto-navi.com/blog/basics.html",
+      "inLanguage": "ja"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ホーム",
+          "item": "https://miniloto-navi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "コラム一覧",
+          "item": "https://miniloto-navi.com/blog/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ミニロトの基本ルールと確率の仕組み",
+          "item": "https://miniloto-navi.com/blog/basics.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css?v=19" />
+  <link rel="stylesheet" href="../assets/subpage.css?v=19" />
+</head>
+<body>
+<a class="skip-link" href="#mainContent">メインコンテンツへ移動</a>
+<div class="topbar-line"></div>
+<header class="site">
+  <div class="sub-wrap">
+    <div class="inner">
+      <a class="brand" href="../index.html"><span class="logo brand-crest"><svg viewBox="0 0 48 48" style="width:64%;height:64%" aria-hidden="true"><circle cx="17" cy="28.5" r="12.5" fill="#fffdf5" stroke="#1b2a41" stroke-width="3.2"/><circle cx="12" cy="23.5" r="3" fill="#e8b90a"/><text x="17" y="34.2" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1b2a41">ミ</text><rect x="30.5" y="32" width="4.4" height="9" rx="1.6" fill="#1b2a41"/><rect x="36.7" y="25" width="4.4" height="16" rx="1.6" fill="#1b2a41"/><rect x="42.9" y="18" width="4.4" height="23" rx="1.6" fill="#1b2a41"/></svg></span><span><b>ミニロト分析ナビ</b><span>MINILOTO &amp; NUMBERS ANALYSIS NAVI · miniloto-navi.com</span></span></a>
+      <div class="header-actions">
+        <a class="home-btn subtle" href="../numbers3.html">ナンバーズ3</a>
+        <a class="home-btn subtle" href="../numbers4.html">ナンバーズ4</a>
+        <a class="home-btn" href="index.html">コラム一覧</a>
+        <a class="home-btn primary" href="../index.html">ミニロト分析へ →</a>
+      </div>
+    </div>
+    <nav class="crumbs" aria-label="パンくず"><a href="../index.html">ホーム</a> &gt; <a href="index.html">コラム</a> &gt; ミニロトの基本ルールと確率の仕組み</nav>
+  </div>
+</header>
+<main id="mainContent" class="sub-wrap sub-main">
+  <article class="doc-card">
+    <div class="article-meta-row">
+      <span class="cat-pill">基礎知識</span>
+    </div>
+    <h1>ミニロトの基本ルールと確率の仕組み</h1>
+    <span class="updated">公開日：2026年8月4日 ｜ ミニロト分析ナビ運営事務局</span>
+
+    <p class="lead">ミニロトは「31個の数字から5個を選ぶ」シンプルな数字選択式宝くじです。この記事では、ルール・等級条件・理論確率を、当サイトの統計を読むための基礎知識として整理します。</p>
+
+    <h2>基本ルール</h2>
+    <ul>
+      <li><b>数字の範囲</b>：1〜31の中から異なる5個を選択（本数字）。1口200円。</li>
+      <li><b>抽選</b>：本数字5個＋ボーナス数字1個の合計6個が抽選されます（毎週火曜日）。</li>
+      <li><b>ボーナス数字の役割</b>：2等の判定だけに使われます。</li>
+    </ul>
+
+    <h2>等級と条件</h2>
+    <table class="info">
+      <tr><th>等級</th><th>条件</th></tr>
+      <tr><td>1等</td><td>本数字5個すべて一致</td></tr>
+      <tr><td>2等</td><td>本数字4個一致＋ボーナス数字1個一致</td></tr>
+      <tr><td>3等</td><td>本数字4個一致</td></tr>
+      <tr><td>4等</td><td>本数字3個一致</td></tr>
+    </table>
+
+    <h2>理論確率（全組合せ169,911通り）</h2>
+    <table class="info num-table">
+      <tr><th>等級</th><th>当たる組合せ数</th><th>理論確率（約）</th></tr>
+      <tr><td>1等</td><td>1通り</td><td>1 / 169,911</td></tr>
+      <tr><td>2等</td><td>5通り</td><td>1 / 33,982</td></tr>
+      <tr><td>3等</td><td>125通り</td><td>1 / 1,359</td></tr>
+      <tr><td>4等</td><td>3,250通り</td><td>1 / 52</td></tr>
+    </table>
+    <p>数字の選び方を変えても、<b>1口あたりの確率はどの組合せも完全に同じ</b>です。「出やすい組合せ」は存在しません。当サイトのスコアや統計は、確率を変えるためではなく、<b>組合せのバランスや被りやすさを確認する参考情報</b>として提供しています。</p>
+
+    <div class="notice info">全組合せ169,911通りは「31個から5個を選ぶ組合せの数」で計算できます。詳しい計算は<a href="combination-formula.html">組合せの数の公式の記事</a>で図解なしで導いています。</div>
+
+    
+    <h2>「5等はないの？」とよく聞かれます</h2>
+    <p>ミニロトの等級は1等〜4等まで。<b>2個一致はハズレ</b>です。ロト6の5等（3個一致）と混同している方が多いポイントなので注意しましょう。逆に言えば、ミニロトの4等（3個一致・約900円前後）は理論確率1/52と、数字くじのなかでは手の届きやすい等級です。</p>
+    <h2>「ボーナスは何のため？」もうひと押し</h2>
+    <p>2等専用です。本数字4個＋ボーナスの2等は、本数字4個だけの3等の26倍も当たりにくくなります（125通り→5通り）。ボーナス1個を当てにいくより、本数字を点検する方が堅実です。</p>
+<div class="cta-box"><b>実際のデータで確認</b><br />第1回から最新回までの抽選結果・賞金データは<a href="../index.html">トップページのデータメニュー</a>で無料公開しています。</div>
+    <div class="related"><b>関連コラム</b>：<a href="combination-formula.html">組合せの数の公式でミニロトを分解する</a> ｜ <a href="loto-types.html">ミニロト・ロト6・ロト7・ナンバーズ — 種類を比較</a> ｜ <a href="win-reality.html">ミニロト当選確率の現実 — 数字は正直です</a></div>
+
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="sub-wrap footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <div class="footer-logo brand-crest"><svg viewBox="0 0 48 48" style="width:64%;height:64%" aria-hidden="true"><circle cx="17" cy="28.5" r="12.5" fill="#fffdf5" stroke="#1b2a41" stroke-width="3.2"/><circle cx="12" cy="23.5" r="3" fill="#e8b90a"/><text x="17" y="34.2" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1b2a41">ミ</text><rect x="30.5" y="32" width="4.4" height="9" rx="1.6" fill="#1b2a41"/><rect x="36.7" y="25" width="4.4" height="16" rx="1.6" fill="#1b2a41"/><rect x="42.9" y="18" width="4.4" height="23" rx="1.6" fill="#1b2a41"/></svg></div>
+          <div>
+            <b>ミニロト分析ナビ</b>
+            <span>MINILOTO ANALYSIS NAVI · miniloto-navi.com</span>
+          </div>
+        </div>
+        <p class="footer-about">日本ミニロトおよびナンバーズ3・ナンバーズ4の過去全回データ・出現統計・バックテスト・カバレッジ設計・マークシート印刷を無料で提供する非公式の統計分析ツールです。当選を保証するものではなく、透明なデータによる判断支援を目的としています。</p>
+      </div>
+      <div>
+        <h4>サイト案内</h4>
+        <ul>
+          <li><a href="../index.html">ミニロト分析ツール（トップ）</a></li>
+          <li><a href="../numbers3.html">ナンバーズ3分析ナビ</a></li>
+          <li><a href="../numbers4.html">ナンバーズ4分析ナビ</a></li>
+          <li><a href="index.html">コラム・読みもの一覧</a></li>
+          <li><a href="../about.html">このサイトについて・運営者情報</a></li>
+          <li><a href="../contact.html">お問い合わせ</a></li>
+          <li><a href="../ads-policy.html">広告について</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>ポリシー・公式</h4>
+        <ul>
+          <li><a href="../privacy.html">プライバシーポリシー</a></li>
+          <li><a href="../terms.html">利用規約</a></li>
+          <li><a href="../cookies.html">クッキーポリシー</a></li>
+          <li><a href="../disclaimer.html">免責事項</a></li>
+          <li><a href="https://www.mizuhobank.co.jp/takarakuji/check/loto/miniloto/index.html" target="_blank" rel="noopener noreferrer">公式発表（みずほ銀行）</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 ミニロト分析ナビ運営事務局 · 非公式の統計ツール · 当選保証なし</div>
+      <div>お問い合わせ：<a href="mailto:storykim1980@gmail.com">storykim1980@gmail.com</a></div>
+    </div>
+  </div>
+</footer>
+<script src="../assets/subpage.js?v=19" defer></script>
+</body>
+</html>
