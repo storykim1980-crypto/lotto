@@ -158,7 +158,7 @@ function renderSummary(){
   const s=state.stats, d=state.data, latest=d[d.length-1]; if(!latest) return;
   if($('dataStatusMini')) $('dataStatusMini').innerHTML=`最新 第${latest.draw}回 · ${latest.date}`;
   if($('headerStatusBadge')) $('headerStatusBadge').innerHTML=`<span class="live-dot" aria-hidden="true"></span>${`最新 第${latest.draw}回 · ${latest.date}`}`;
-  if($('heroDrawCount')) $('heroDrawCount').innerHTML=`全${s.total.toLocaleString()}回データ収録`;
+  if($('heroDrawCount')) $('heroDrawCount').innerHTML=`全${s.total.toLocaleString()}回収録`;
   $('summaryCards').innerHTML=[
     statCard('総回数', `${s.total.toLocaleString()}`, `第${d[0].draw}回〜第${latest.draw}回`),
     statCard('最新抽選日', latest.date || '-', '毎週火曜日抽選'),

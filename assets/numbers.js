@@ -147,7 +147,7 @@
       $('headerStatusBadge').innerHTML = `<span class="live-dot" aria-hidden="true"></span>最新 第${latest.draw}回 · ${latest.date}`;
     }
     if ($('heroDrawCount')) {
-      $('heroDrawCount').textContent = `全${s.total.toLocaleString('ja-JP')}回データ収録`;
+      $('heroDrawCount').textContent = `全${s.total.toLocaleString('ja-JP')}回収録`;
     }
 
     const pt = patternType(latest.digits);
