@@ -1,22 +1,21 @@
 /* Service Worker for ミニロト分析ナビ PWA */
-const CACHE_NAME = 'miniloto-navi-pwa-v1';
+const CACHE_NAME = 'miniloto-navi-pwa-v2';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/numbers3.html',
-  '/numbers4.html',
   '/loto6.html',
   '/loto7.html',
-  '/assets/tokens.css?v=21',
-  '/assets/app.css?v=21',
-  '/assets/app.js?v=21',
-  '/assets/luck.css?v=21',
-  '/assets/luck.js?v=21',
-  '/assets/numbers.css?v=21',
-  '/assets/numbers.js?v=21',
-  '/assets/loto.css?v=21',
-  '/assets/loto.js?v=21',
-  '/assets/hero-visual.jpg?v=21',
+  '/numbers3.html',
+  '/numbers4.html',
+  '/assets/tokens.css?v=22',
+  '/assets/app.css?v=22',
+  '/assets/app.js?v=22',
+  '/assets/luck.css?v=22',
+  '/assets/luck.js?v=22',
+  '/assets/numbers.css?v=22',
+  '/assets/numbers.js?v=22',
+  '/assets/loto.css?v=22',
+  '/assets/loto.js?v=22',
   '/assets/fallback-data.js',
   '/assets/numbers-fallback.js',
   '/assets/loto-fallback.js',
@@ -45,6 +44,23 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
+
+  // Network-first for HTML documents so users always get the latest navigation and pages
+  if (e.request.mode === 'navigate' || e.request.destination === 'document' || url.pathname.endsWith('.html') || url.pathname === '/') {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(e.request).then((cached) => cached || caches.match('/index.html')))
+    );
+    return;
+  }
+
   // Stale-while-revalidate for data files
   if (url.pathname.startsWith('/data/')) {
     e.respondWith(
@@ -58,7 +74,8 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
-  // Cache first for app shell
+
+  // Cache first for static assets
   e.respondWith(
     caches.match(e.request).then((cached) => {
       return cached || fetch(e.request).then((res) => {
