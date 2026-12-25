@@ -1,0 +1,30 @@
+{
+  "name": "ミニロト＆宝くじ分析ナビ | ロト6・ロト7・ナンバーズ",
+  "short_name": "宝くじナビ",
+  "description": "ミニロト・ロト6・ロト7・ナンバーズ3・ナンバーズ4の全回抽選データ・統計分析・数字生成・開運吉日カレンダー",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07172b",
+  "theme_color": "#07172b",
+  "lang": "ja",
+  "categories": [
+    "utilities",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Ccircle cx='96' cy='96' r='90' fill='%2307172b' stroke='%23f2b705' stroke-width='8'/%3E%3Ccircle cx='96' cy='96' r='72' fill='%230d223e'/%3E%3Ctext x='96' y='126' font-size='84' text-anchor='middle' font-family='sans-serif' font-weight='900' fill='%23f2b705'%3Eミ%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='240' fill='%2307172b' stroke='%23f2b705' stroke-width='20'/%3E%3Ccircle cx='256' cy='256' r='192' fill='%230d223e'/%3E%3Ctext x='256' y='336' font-size='220' text-anchor='middle' font-family='sans-serif' font-weight='900' fill='%23f2b705'%3Eミ%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

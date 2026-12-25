@@ -1,0 +1,293 @@
+/* =========================================================
+   ロト6・ロト7 分析ナビ — Dedicated Visual Tokens & Layout
+   Extends tokens.css, app.css, and luck.css
+   ========================================================= */
+
+/* Carryover Banner */
+.carryover-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.22) 0%, rgba(217, 160, 28, 0.28) 100%);
+  border: 1.5px solid rgba(242, 192, 65, 0.55);
+  box-shadow: 0 4px 18px rgba(217, 160, 28, 0.28);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.carryover-hero-badge.active {
+  animation: carryoverPulse 2.4s infinite ease-in-out;
+}
+@keyframes carryoverPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 192, 65, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(242, 192, 65, 0); }
+}
+.carryover-hero-badge .co-amount {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Loto Balls Display */
+.loto-balls-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.loto-ball {
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  background: radial-gradient(circle at 35% 25%, #2a4b7c 0%, #152c4d 45%, #08162b 100%);
+  border: 1.5px solid rgba(242, 192, 65, 0.65);
+  box-shadow: 0 5px 14px rgba(7, 23, 43, 0.28), inset 0 2px 2px rgba(255, 255, 255, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+  line-height: 1;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.loto-ball:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 8px 18px rgba(7, 23, 43, 0.35);
+}
+.loto-ball.bonus {
+  background: radial-gradient(circle at 35% 25%, #fff2bf 0%, #f5c842 35%, #d97706 75%, #78350f 100%);
+  border-color: #fef08a;
+  color: #2b1400;
+  box-shadow: 0 5px 14px rgba(217, 119, 6, 0.38), inset 0 2px 2px rgba(255, 255, 255, 0.85), inset 0 -2px 4px rgba(120, 53, 15, 0.4);
+}
+.loto-ball.sm {
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+  border-width: 1px;
+}
+.bonus-separator {
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 13px;
+  margin: 0 4px;
+}
+
+/* Prize Tier Grid */
+.loto-prize-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.loto-prize-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+.loto-prize-card.top-hit {
+  background: var(--gold-soft);
+  border-color: var(--gold-line);
+}
+.loto-prize-card b {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+.loto-prize-card .yen {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.loto-prize-card .units {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Generator Candidate Card */
+.gen-loto-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.gen-loto-card:hover {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-sm);
+}
+.gen-loto-tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .loto-ball { width: 36px; height: 36px; font-size: 15px; }
+  .loto-ball.sm { width: 25px; height: 25px; font-size: 11.5px; }
+  .loto-prize-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gen-loto-card { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .gen-loto-tools { width: 100%; justify-content: flex-end; }
+}
+
+/* Backtest Metric Verdict Box */
+.backtest-verdict-box {
+  padding: 18px 22px;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.backtest-verdict-box.good {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(242, 192, 65, 0.18) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.backtest-verdict-box.warn {
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+}
+.backtest-verdict-box.bad {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+.backtest-verdict-text strong {
+  display: block;
+  font-size: 16px;
+  color: var(--navy);
+  font-weight: 900;
+}
+.backtest-verdict-text p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.backtest-return-pill {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--navy);
+  color: var(--gold-bright);
+  font-size: 19px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 14px rgba(7, 23, 43, 0.22);
+}
+
+/* Candidate Pool Ball Selector */
+.num-pool-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.num-pool-btn {
+  width: 100%;
+  aspect-ratio: 1;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+  padding: 0;
+}
+.num-pool-btn:hover {
+  border-color: var(--gold);
+  background: var(--paper);
+}
+.num-pool-btn.active {
+  background: linear-gradient(135deg, var(--navy-2) 0%, var(--navy) 100%);
+  color: var(--gold-bright);
+  border-color: var(--gold);
+  box-shadow: 0 4px 12px rgba(7, 23, 43, 0.28);
+}
+.num-pool-btn.excluded {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+  text-decoration: line-through;
+}
+
+/* Zone / Decade Breakdown */
+.zone-grid {
+  display: grid;
+  gap: 10px;
+}
+.zone-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 60px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.zone-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--paper-2);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.zone-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--gold-bright), var(--gold-dark));
+  transition: width 0.4s ease;
+}
+
+/* Printable Slip & Memo */
+.marksheet-card {
+  padding: 24px;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 2px dashed var(--gold);
+  box-shadow: var(--shadow-sm);
+  margin-top: 14px;
+}
+.marksheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.marksheet-row:last-child {
+  border-bottom: none;
+}
+@media print {
+  .no-print, header, nav, footer, .top-utility-bar, .pro-banner, .btn, .tabs, .mobile-menu-bar {
+    display: none !important;
+  }
+  body, main, .wrap, .screen.active {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .marksheet-card {
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+}

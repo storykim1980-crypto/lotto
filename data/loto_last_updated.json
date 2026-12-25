@@ -1,0 +1,36 @@
+{
+  "updatedAt": "2026-12-25T08:00:15.678567+00:00",
+  "loto6": {
+    "count": 2166,
+    "firstDraw": 1,
+    "firstDate": "2000/10/5",
+    "latestDraw": 2166,
+    "latestDate": "2026/12/24",
+    "latestNums": [
+      11,
+      21,
+      22,
+      38,
+      41,
+      43
+    ],
+    "latestCarryover": 0
+  },
+  "loto7": {
+    "count": 708,
+    "firstDraw": 1,
+    "firstDate": "2013/4/5",
+    "latestDraw": 708,
+    "latestDate": "2026/12/18",
+    "latestNums": [
+      2,
+      9,
+      12,
+      23,
+      26,
+      29,
+      36
+    ],
+    "latestCarryover": 438059205
+  }
+}

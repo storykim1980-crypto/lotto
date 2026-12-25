@@ -70,8 +70,18 @@
 
   /* Typography */
   --font: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, "Yu Gothic UI", "Yu Gothic", YuGothic, sans-serif;
-  --font-mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", YuMincho, "Noto Serif JP", "MS PMincho", serif;
+  --font-mincho: "Shippori Mincho"
+  --font-serif: "Shippori Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", YuMincho, "Noto Serif JP", serif;, "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", YuMincho, "Noto Serif JP", "MS PMincho", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* High-End Luxury Gradients & Shadows */
+  --gold-gradient: linear-gradient(135deg, #fff7d6 0%, #f5ca4f 45%, #d9a01c 80%, #9a6c08 100%);
+  --gold-glow: 0 0 24px rgba(242, 192, 65, 0.28);
+  --navy-deep: #040a14;
+  --navy-gradient: linear-gradient(145deg, #050e1e 0%, #0b1c38 52%, #081426 100%);
+  --shadow-luxury: 0 4px 20px -2px rgba(7, 23, 43, 0.06), 0 20px 48px -6px rgba(7, 23, 43, 0.12);
+  --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.04), 0 12px 30px -4px rgba(15, 23, 42, 0.07);
+  --shadow-card-hover: 0 6px 18px rgba(15, 23, 42, 0.06), 0 22px 42px -4px rgba(15, 23, 42, 0.12);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);

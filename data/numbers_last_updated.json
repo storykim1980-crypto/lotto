@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-13T11:27:24.350202+00:00",
+  "updatedAt": "2026-12-25T08:00:23.154701+00:00",
   "numbers3": {
-    "count": 7134,
+    "count": 7143,
     "firstDraw": 1,
     "firstDate": "1994/10/7",
-    "latestDraw": 7134,
-    "latestDate": "2026/12/11",
-    "latestNum": "518"
+    "latestDraw": 7143,
+    "latestDate": "2026/12/24",
+    "latestNum": "039"
   },
   "numbers4": {
-    "count": 7134,
+    "count": 7143,
     "firstDraw": 1,
     "firstDate": "1994/10/7",
-    "latestDraw": 7134,
-    "latestDate": "2026/12/11",
-    "latestNum": "6709"
+    "latestDraw": 7143,
+    "latestDate": "2026/12/24",
+    "latestNum": "9807"
   }
 }

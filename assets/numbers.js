@@ -1,460 +1,806 @@
+/**
+ * ナンバーズ3・ナンバーズ4 分析ナビ — Unified High-End Analytical Engine
+ * Pure Vanilla JavaScript (ES2022), Zero External Dependencies, 390px Hardened
+ */
 'use strict';
-/* =========================================================
-   ナンバーズ3・ナンバーズ4 統合分析エンジン (v16)
-   Real official backnumber data · Pure Japanese · Zero Dependencies
-   ========================================================= */
-(function () {
-  const GAME = document.body.dataset.game === 'numbers4' ? 'numbers4' : 'numbers3';
-  const DIGITS = GAME === 'numbers4' ? 4 : 3;
-  const POS_NAMES = DIGITS === 4 ? ['千の位', '百の位', '十の位', '一の位'] : ['百の位', '十の位', '一の位'];
-  const TOTAL_COMBOS = DIGITS === 4 ? 10000 : 1000;
+
+(function initNumbersApp() {
+  const GAME = document.body.dataset.game || 'numbers3';
+  const DIGITS = (GAME === 'numbers4') ? 4 : 3;
+  const GAME_LABEL = (GAME === 'numbers4') ? 'ナンバーズ4' : 'ナンバーズ3';
+  const TOTAL_COMBOS = Math.pow(10, DIGITS);
+  const TICKET_PRICE = 200;
   const DATA_URL = `./data/${GAME}.json`;
+  const MEMO_STORAGE_KEY = 'miniloto_purchased_memo_v1';
+
+  const state = {
+    data: [],
+    stats: null,
+    generated: [],
+    printList: []
+  };
+
   const $ = (id) => document.getElementById(id);
 
-  let state = { data: [], stats: null, generated: [] };
-
   function yen(v) {
-    return Number(v || 0) > 0 ? Number(v).toLocaleString('ja-JP') + '円' : '該当なし';
+    if (v === undefined || v === null || v === 0) return '該当なし';
+    return '¥' + Number(v).toLocaleString('ja-JP');
   }
+
   function toast(msg, ms = 2500) {
     const t = $('toast');
     if (!t) return;
     t.textContent = msg;
     t.classList.add('show');
-    clearTimeout(t._tm);
-    t._tm = setTimeout(() => t.classList.remove('show'), ms);
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), ms);
   }
+
+  function getPrize(r, key) {
+    if (!r) return 0;
+    if (r.prizes && r.prizes[key] !== undefined) return r.prizes[key];
+    if (key === 'straight') return r.straight_prize || 0;
+    if (key === 'box') return r.box_prize || 0;
+    if (key === 'setStraight') return r.set_straight_prize || 0;
+    if (key === 'setBox') return r.set_box_prize || 0;
+    if (key === 'mini') return r.mini_prize || 0;
+    return 0;
+  }
+
+  function getWinners(r, key) {
+    if (!r) return 0;
+    if (r.winners && r.winners[key] !== undefined) return r.winners[key];
+    if (key === 'straight') return r.straight_winners || 0;
+    if (key === 'box') return r.box_winners || 0;
+    if (key === 'setStraight') return r.set_straight_winners || 0;
+    if (key === 'setBox') return r.set_box_winners || 0;
+    if (key === 'mini') return r.mini_winners || 0;
+    return 0;
+  }
+
   function boxKey(str) {
-    return String(str).split('').sort().join('');
+    return str.split('').sort().join('');
   }
+
   function digitSum(digits) {
     return digits.reduce((a, b) => a + b, 0);
   }
+
   function oddCount(digits) {
     return digits.filter((d) => d % 2 === 1).length;
   }
+
   function highCount(digits) {
     return digits.filter((d) => d >= 5).length;
   }
+
   function patternType(digits) {
-    const counts = Object.values(digits.reduce((m, d) => ((m[d] = (m[d] || 0) + 1), m), {})).sort((a, b) => b - a);
+    const counts = {};
+    digits.forEach((d) => { counts[d] = (counts[d] || 0) + 1; });
+    const vals = Object.values(counts).sort((a, b) => b - a);
+
     if (DIGITS === 3) {
-      if (counts[0] === 3) return { code: 'triple', label: 'トリプル', perms: 1 };
-      if (counts[0] === 2) return { code: 'double', label: 'ダブル', perms: 3 };
-      return { code: 'single', label: 'シングル', perms: 6 };
+      if (vals[0] === 3) return { type: 'triple', label: 'トリプル（ゾロ目）', perms: 1, pbox: 0 };
+      if (vals[0] === 2) return { type: 'double', label: 'ダブル（2桁同数）', perms: 3, pbox: 3 };
+      return { type: 'single', label: 'シングル（全て異数）', perms: 6, pbox: 6 };
+    } else {
+      if (vals[0] === 4) return { type: 'four', label: 'フォース（4桁ゾロ目）', perms: 1, pbox: 0 };
+      if (vals[0] === 3) return { type: 'triple', label: 'トリプル（3桁同数）', perms: 4, pbox: 4 };
+      if (vals[0] === 2 && vals[1] === 2) return { type: 'double-double', label: 'ダブルダブル（2組同数）', perms: 6, pbox: 6 };
+      if (vals[0] === 2) return { type: 'double', label: 'ダブル（2桁同数）', perms: 12, pbox: 12 };
+      return { type: 'single', label: 'シングル（全て異数）', perms: 24, pbox: 24 };
     }
-    if (counts[0] === 4) return { code: 'quad', label: 'クアッド', perms: 1 };
-    if (counts[0] === 3) return { code: 'triple', label: 'トリプル', perms: 4 };
-    if (counts[0] === 2 && counts[1] === 2) return { code: 'double2', label: 'ダブルダブル', perms: 6 };
-    if (counts[0] === 2) return { code: 'double', label: 'ダブル', perms: 12 };
-    return { code: 'single', label: 'シングル', perms: 24 };
   }
-  function tilesHTML(numStr, small = false, showPos = false) {
-    const arr = String(numStr).padStart(DIGITS, '0').split('');
-    if (showPos) {
-      return `<div class="digit-row">${arr.map((ch, i) => `<div class="digit-col"><span class="digit-pos">${POS_NAMES[i]}</span><span class="digit-tile${small ? ' sm' : ''}">${ch}</span></div>`).join('')}</div>`;
-    }
-    return `<div class="digit-row">${arr.map((ch) => `<span class="digit-tile${small ? ' sm' : ''}">${ch}</span>`).join('')}</div>`;
+
+  function tilesHTML(numStr, small = false, showPos = false, hitDigits = null) {
+    const posLabels = DIGITS === 4 ? ['千', '百', '十', '一'] : ['百', '十', '一'];
+    const sz = small ? 'sm' : '';
+    const digits = numStr.split('');
+    const tiles = digits.map((d, idx) => {
+      const isHit = hitDigits && hitDigits[idx];
+      const hitCls = isHit ? 'style="border-color:var(--gold-bright);box-shadow:0 0 10px rgba(242,192,65,0.7)"' : '';
+      return `
+        <div class="digit-tile ${sz}" ${hitCls}>
+          ${showPos ? `<span class="pos-tag">${posLabels[idx]}</span>` : ''}
+          ${d}
+        </div>
+      `;
+    }).join('');
+    return `<div class="digit-row">${tiles}</div>`;
   }
 
   function computeStats(rows) {
     const total = rows.length;
-    const freq = Array(10).fill(0);
     const posFreq = Array.from({ length: DIGITS }, () => Array(10).fill(0));
-    const lastSeen = Array(10).fill(-1);
-    const patterns = {};
+    const posLastSeen = Array.from({ length: DIGITS }, () => Array(10).fill(-1));
+    const patternCounts = {};
+    const oddDist = {};
+    const hlDist = {};
+    const sumDist = {};
+
     let sumTotal = 0;
-    let repeatDraws = 0;
-    let stPrizeSum = 0, stPrizeCnt = 0;
-    let bxPrizeSum = 0, bxPrizeCnt = 0;
-    let ssPrizeSum = 0, ssPrizeCnt = 0;
-    let sbPrizeSum = 0, sbPrizeCnt = 0;
-    let mnPrizeSum = 0, mnPrizeCnt = 0;
+    let prizeSums = { straight: 0, box: 0, setStraight: 0, setBox: 0, mini: 0 };
+    let prizeCounts = { straight: 0, box: 0, setStraight: 0, setBox: 0, mini: 0 };
 
     rows.forEach((r, idx) => {
-      const ds = r.digits;
+      const ds = r.num.split('').map(Number);
       sumTotal += digitSum(ds);
-      const pt = patternType(ds).label;
-      patterns[pt] = (patterns[pt] || 0) + 1;
+
       ds.forEach((d, pos) => {
-        freq[d]++;
         posFreq[pos][d]++;
-        lastSeen[d] = idx;
+        posLastSeen[pos][d] = idx;
       });
-      if (idx > 0) {
-        const prev = new Set(rows[idx - 1].digits);
-        if (ds.some((d) => prev.has(d))) repeatDraws++;
-      }
-      if (r.prizes?.straight > 0) { stPrizeSum += r.prizes.straight; stPrizeCnt++; }
-      if (r.prizes?.box > 0) { bxPrizeSum += r.prizes.box; bxPrizeCnt++; }
-      if (r.prizes?.setStraight > 0) { ssPrizeSum += r.prizes.setStraight; ssPrizeCnt++; }
-      if (r.prizes?.setBox > 0) { sbPrizeSum += r.prizes.setBox; sbPrizeCnt++; }
-      if (r.prizes?.mini > 0) { mnPrizeSum += r.prizes.mini; mnPrizeCnt++; }
+
+      const pt = patternType(ds);
+      patternCounts[pt.type] = (patternCounts[pt.type] || 0) + 1;
+
+      const odds = oddCount(ds);
+      oddDist[odds] = (oddDist[odds] || 0) + 1;
+
+      const highs = highCount(ds);
+      hlDist[highs] = (hlDist[highs] || 0) + 1;
+
+      const s = digitSum(ds);
+      sumDist[s] = (sumDist[s] || 0) + 1;
+
+      const pSt = getPrize(r, 'straight');
+      if (pSt > 0) { prizeSums.straight += pSt; prizeCounts.straight++; }
+      const pBx = getPrize(r, 'box');
+      if (pBx > 0) { prizeSums.box += pBx; prizeCounts.box++; }
+      const pSetSt = getPrize(r, 'setStraight');
+      if (pSetSt > 0) { prizeSums.setStraight += pSetSt; prizeCounts.setStraight++; }
+      const pSetBx = getPrize(r, 'setBox');
+      if (pSetBx > 0) { prizeSums.setBox += pSetBx; prizeCounts.setBox++; }
+      const pMn = getPrize(r, 'mini');
+      if (pMn > 0) { prizeSums.mini += pMn; prizeCounts.mini++; }
     });
 
-    const absence = lastSeen.map((idx) => (idx < 0 ? total : total - 1 - idx));
+    const posDrought = Array.from({ length: DIGITS }, (_, pos) =>
+      Array.from({ length: 10 }, (_, d) => (posLastSeen[pos][d] >= 0 ? total - 1 - posLastSeen[pos][d] : total))
+    );
+
+    const avgPrizes = {
+      straight: prizeCounts.straight ? Math.round(prizeSums.straight / prizeCounts.straight) : 0,
+      box: prizeCounts.box ? Math.round(prizeSums.box / prizeCounts.box) : 0,
+      setStraight: prizeCounts.setStraight ? Math.round(prizeSums.setStraight / prizeCounts.setStraight) : 0,
+      setBox: prizeCounts.setBox ? Math.round(prizeSums.setBox / prizeCounts.setBox) : 0,
+      mini: prizeCounts.mini ? Math.round(prizeSums.mini / prizeCounts.mini) : 0
+    };
+
     return {
       total,
-      freq,
       posFreq,
-      absence,
-      patterns,
-      avgSum: total ? sumTotal / total : 0,
-      repeatRate: total > 1 ? repeatDraws / (total - 1) : 0,
-      avgPrizes: {
-        straight: stPrizeCnt ? Math.round(stPrizeSum / stPrizeCnt) : 0,
-        box: bxPrizeCnt ? Math.round(bxPrizeSum / bxPrizeCnt) : 0,
-        setStraight: ssPrizeCnt ? Math.round(ssPrizeSum / ssPrizeCnt) : 0,
-        setBox: sbPrizeCnt ? Math.round(sbPrizeSum / sbPrizeCnt) : 0,
-        mini: mnPrizeCnt ? Math.round(mnPrizeSum / mnPrizeCnt) : 0,
-      },
+      posDrought,
+      patternCounts,
+      oddDist,
+      hlDist,
+      sumDist,
+      avgSum: total > 0 ? (sumTotal / total).toFixed(1) : 0,
+      avgPrizes
     };
   }
 
   function renderBars(id, items, cls = '') {
     const el = $(id);
     if (!el) return;
-    el.innerHTML = items.map((r) => `<div class="bar-row"><b>${r.label}</b><div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.max(4, (100 * r.value) / (r.max || 1))}%"></div></div><span class="right mono">${r.display ?? r.value}</span></div>`).join('');
+    const maxVal = Math.max(...items.map((x) => x.val), 1);
+    el.innerHTML = items.map((it) => {
+      const pct = Math.max(4, Math.round((it.val / maxVal) * 100));
+      return `
+        <div class="bar-row">
+          <div class="bar-label">${it.label}</div>
+          <div class="bar-track">
+            <div class="bar-fill ${cls}" style="width:${pct}%"></div>
+          </div>
+          <div class="bar-val">${it.val.toLocaleString('ja-JP')}${it.unit || ''}</div>
+        </div>
+      `;
+    }).join('');
   }
 
-  function renderDigitChart(id, values) {
-    const el = $(id);
-    if (!el) return;
-    const max = Math.max(...values, 1);
-    const sorted = [...values].sort((a, b) => b - a);
-    const cut = sorted[2] || max;
-    el.innerHTML = values.map((v, d) => `<div class="vbar${v >= cut ? ' is-top' : ''}" title="数字 ${d}: ${v}回"><span class="c">${v}</span><div class="col" style="height:${Math.max(6, (v / max) * 145)}px"></div><span class="n">${d}</span></div>`).join('');
-  }
-
-  function prizeCardsHTML(r) {
-    const tiers = [
-      ['ストレート', r.prizes.straight, r.winners.straight],
-      ['ボックス', r.prizes.box, r.winners.box],
-      ['セット（ストレート）', r.prizes.setStraight, r.winners.setStraight],
-      ['セット（ボックス）', r.prizes.setBox, r.winners.setBox],
-    ];
-    if (DIGITS === 3) tiers.push(['ミニ（下2桁）', r.prizes.mini || 0, r.winners.mini || 0]);
-    return `<div class="n-prize-grid">${tiers.map(([name, p, w]) => `<div class="n-prize-card"><b>${name}</b><span class="yen">${yen(p)}</span><span class="units">${Number(w || 0).toLocaleString('ja-JP')}口当選</span></div>`).join('')}</div>`;
-  }
-
+  // 1. Dashboard Render
   function renderDashboard() {
-    const d = state.data;
+    if (!state.data.length) return;
+    const latest = state.data[state.data.length - 1];
     const s = state.stats;
-    const latest = d[d.length - 1];
-    if (!latest) return;
 
-    if ($('headerStatusBadge')) {
-      $('headerStatusBadge').innerHTML = `<span class="live-dot" aria-hidden="true"></span>最新 第${latest.draw}回 · ${latest.date}`;
-    }
-    if ($('heroDrawCount')) {
-      $('heroDrawCount').textContent = `全${s.total.toLocaleString('ja-JP')}回収録`;
-    }
+    const badge = $('headerStatusBadge');
+    if (badge) badge.innerHTML = `<span class="live-dot" aria-hidden="true"></span>最新 第${latest.draw}回更新済`;
 
-    const pt = patternType(latest.digits);
-    $('latestBox').innerHTML = `
-      <div class="latest-head-row">
-        <div class="big">第${latest.draw}回</div>
-        <span class="latest-date-badge">${latest.date} 抽選</span>
-      </div>
-      <div style="margin:16px 0 12px">${tilesHTML(latest.num, false, true)}</div>
-      <div>
-        <span class="pill">合計 ${digitSum(latest.digits)}</span>
-        <span class="pill">奇偶 ${oddCount(latest.digits)}:${DIGITS - oddCount(latest.digits)}</span>
-        <span class="pill good">${pt.label}（ボックス${pt.perms}通り）</span>
-      </div>
-      ${prizeCardsHTML(latest)}
-      <div class="freshness-ok">公式バックナンバー（第${d[0].draw}回〜第${latest.draw}回）を反映済みです。購入・換金前には必ず<a href="https://www.mizuhobank.co.jp/takarakuji/check/numbers/${GAME}/index.html" target="_blank" rel="noopener noreferrer" style="font-weight:800;text-decoration:underline">みずほ銀行の公式発表 ↗</a>をご確認ください。</div>
-    `;
+    const hdc = $('heroDrawCount');
+    if (hdc) hdc.textContent = `全${state.data.length.toLocaleString('ja-JP')}回収録`;
 
-    // Position top picks spotlight card
-    const posTop = s.posFreq.map((arr, idx) => {
-      const ranked = arr.map((c, digit) => ({ digit, c })).sort((a, b) => b.c - a.c).slice(0, 3);
-      return { pos: POS_NAMES[idx], ranked };
-    });
-    $('positionTopCard').innerHTML = `
-      <div class="premium-recommend-card">
-        <div>
-          <div class="premium-recommend-head">
-            <div>
-              <div class="section-kicker" style="margin-bottom:6px">桁別出現ランキング</div>
-              <div class="premium-recommend-title">各桁の頻出数字 TOP 3</div>
-              <div class="muted small" style="margin-top:3px">第${d[0].draw}回〜第${latest.draw}回（${s.total}回分）の桁別実績</div>
-            </div>
-            <span class="premium-badge">DATA LIVE</span>
+    const lb = $('latestBox');
+    if (lb) {
+      const ds = latest.num.split('').map(Number);
+      const pt = patternType(ds);
+      let prizePills = `
+        <div class="n-prize-card"><b>ストレート</b><span class="yen">${yen(getPrize(latest, 'straight'))}</span><span class="units">${getWinners(latest, 'straight').toLocaleString('ja-JP')}口</span></div>
+        <div class="n-prize-card"><b>ボックス</b><span class="yen">${yen(getPrize(latest, 'box'))}</span><span class="units">${getWinners(latest, 'box').toLocaleString('ja-JP')}口</span></div>
+        <div class="n-prize-card"><b>セット（ストレート）</b><span class="yen">${yen(getPrize(latest, 'setStraight'))}</span><span class="units">${getWinners(latest, 'setStraight').toLocaleString('ja-JP')}口</span></div>
+        <div class="n-prize-card"><b>セット（ボックス）</b><span class="yen">${yen(getPrize(latest, 'setBox'))}</span><span class="units">${getWinners(latest, 'setBox').toLocaleString('ja-JP')}口</span></div>
+      `;
+      if (DIGITS === 3) {
+        prizePills += `<div class="n-prize-card"><b>ミニ（下2桁）</b><span class="yen">${yen(getPrize(latest, 'mini'))}</span><span class="units">${getWinners(latest, 'mini').toLocaleString('ja-JP')}口</span></div>`;
+      }
+
+      lb.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div>
+            <span class="pill" style="font-size:11px;font-weight:900">第${latest.draw}回</span>
+            <span class="muted" style="font-size:13px;margin-left:8px">${latest.date} 抽せん</span>
           </div>
-          <div style="display:grid;gap:10px;margin-top:16px">
-            ${posTop.map((row) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--gold-line)">
-              <b style="color:var(--navy);font-size:13.5px">${row.pos}</b>
-              <div style="display:flex;gap:8px;align-items:center">${row.ranked.map((x, i) => `<span style="display:inline-flex;align-items:center;gap:5px"><span class="tiny muted">#${i + 1}</span><span class="digit-tile sm">${x.digit}</span><span class="tiny mono muted">${x.c}回</span></span>`).join('')}</div>
-            </div>`).join('')}
-          </div>
+          <div><span class="pill good">${pt.label}</span> <span class="muted small">合計: <b class="mono" style="color:var(--navy)">${digitSum(ds)}</b></span></div>
         </div>
-        <div class="recommend-footer">
-          <a class="small" data-goto="stats" style="cursor:pointer;font-weight:800;color:var(--navy)">桁別ヒートマップを詳しく見る →</a>
-          <button class="btn gold" data-goto="generate" style="min-height:36px;padding:6px 14px;font-size:12.5px">条件を決めて数字生成</button>
-        </div>
-      </div>
-    `;
-
-    $('summaryCards').innerHTML = [
-      ['収録抽選回数', `${s.total.toLocaleString('ja-JP')}回`, `第${d[0].draw}回〜第${latest.draw}回`],
-      ['最新抽選日', latest.date, '毎週月〜金曜日 抽選'],
-      ['ストレート平均賞金', yen(s.avgPrizes.straight), `理論値 ${DIGITS === 4 ? '900,000円' : '90,000円'}（1/${TOTAL_COMBOS.toLocaleString('ja-JP')}）`],
-      ['ボックス平均賞金', yen(s.avgPrizes.box), `引っ張り出現率 ${(s.repeatRate * 100).toFixed(1)}%`],
-    ].map(([k, v, sub]) => `<div class="card stat-card"><div class="label">${k}</div><div class="value">${v}</div><div class="sub">${sub}</div></div>`).join('');
-
-    renderDigitChart('digitFreqChart', s.freq);
-
-    const hot = [...Array(10).keys()].sort((a, b) => s.freq[b] - s.freq[a]).slice(0, 5);
-    renderBars('hotDigitList', hot.map((n) => ({ label: `数字 ${n}`, value: s.freq[n], max: Math.max(...s.freq), display: `${s.freq[n]}回` })));
-    const due = [...Array(10).keys()].sort((a, b) => s.absence[b] - s.absence[a]).slice(0, 5);
-    renderBars('dueDigitList', due.map((n) => ({ label: `数字 ${n}`, value: s.absence[n], max: Math.max(...s.absence, 1), display: `${s.absence[n]}回未出` })), 'warn');
-
-    const recent = d.slice(-15).reverse();
-    $('recentTable').innerHTML = `<thead><tr><th>回号</th><th>抽選日</th><th>当せん番号</th><th>構成</th><th>合計</th><th>ストレート賞金</th><th>ボックス賞金</th></tr></thead><tbody>${recent.map((r) => {
-      const p = patternType(r.digits);
-      return `<tr><td class="mono"><b>第${r.draw}回</b></td><td class="nowrap">${r.date}</td><td>${tilesHTML(r.num, true)}</td><td><span class="pill">${p.label}</span></td><td class="mono">${digitSum(r.digits)}</td><td class="nowrap"><b>${yen(r.prizes.straight)}</b></td><td class="nowrap">${yen(r.prizes.box)}</td></tr>`;
-    }).join('')}</tbody>`;
-  }
-
-  function renderStats() {
-    const scope = $('statsScope')?.value || 'all';
-    const rows = scope === 'all' ? state.data : state.data.slice(-Math.min(Number(scope), state.data.length));
-    const s = computeStats(rows);
-    if ($('statsScopeBadge')) {
-      $('statsScopeBadge').textContent = `${rows.length}回基準 · 第${rows[0].draw}〜第${rows[rows.length - 1].draw}回`;
+        ${tilesHTML(latest.num, false, true)}
+        <div class="n-prize-grid">${prizePills}</div>
+      `;
     }
 
-    // Position heatmap table
-    const maxCell = Math.max(...s.posFreq.flat(), 1);
-    const minCell = Math.min(...s.posFreq.flat());
-    const span = Math.max(1, maxCell - minCell);
-    $('posHeatmap').innerHTML = `<table class="hm-pos-table"><thead><tr><th>桁</th>${[...Array(10).keys()].map((d) => `<th>${d}</th>`).join('')}</tr></thead><tbody>${s.posFreq.map((arr, pos) => `<tr><td><b>${POS_NAMES[pos]}</b></td>${arr.map((c) => {
-      const ratio = (c - minCell) / span;
-      const cls = ratio >= 0.72 ? 'hm-hi' : ratio >= 0.35 ? 'hm-mid' : 'hm-lo';
-      return `<td class="${cls}">${c}</td>`;
-    }).join('')}</tr>`).join('')}</tbody></table>`;
+    const mc = $('dashboardMetrics');
+    if (mc) {
+      mc.innerHTML = `
+        <div class="card metric"><div class="k">全収録回数</div><div class="v">${state.data.length.toLocaleString('ja-JP')}回</div><div class="tiny muted">1994年10月〜最新回</div></div>
+        <div class="card metric"><div class="k">平均ストレート賞金</div><div class="v">${yen(s.avgPrizes.straight)}</div><div class="tiny muted">実測全回平均</div></div>
+        <div class="card metric"><div class="k">平均ボックス賞金</div><div class="v">${yen(s.avgPrizes.box)}</div><div class="tiny muted">実測全回平均</div></div>
+        <div class="card metric"><div class="k">数字合計平均値</div><div class="v">${s.avgSum}</div><div class="tiny muted">理論中央値: ${DIGITS === 4 ? '18.0' : '13.5'}</div></div>
+      `;
+    }
 
-    // Pattern distribution bars
-    const pEntries = Object.entries(s.patterns).sort((a, b) => b[1] - a[1]);
-    renderBars('patternDistBars', pEntries.map(([k, v]) => ({ label: k, value: v, max: s.total, display: `${v}回 (${((v / s.total) * 100).toFixed(1)}%)` })), 'good');
+    const qi = $('quickInsights');
+    if (qi) {
+      const posLabels = DIGITS === 4 ? ['千', '百', '十', '一'] : ['百', '十', '一'];
+      const topDigits = posLabels.map((lbl, pos) => {
+        const topD = Array.from({ length: 10 }, (_, d) => d).sort((a, b) => s.posFreq[pos][b] - s.posFreq[pos][a])[0];
+        return `${lbl}:${topD}番`;
+      }).join(' · ');
+      qi.innerHTML = `
+        <div class="callout" style="margin-bottom:10px">
+          <b>桁別最頻出数字：</b> 各桁で最も多く出ている数字は <span class="badge hot">${topDigits}</span> です。
+        </div>
+        <div class="callout" style="margin-bottom:10px">
+          <b>構成比率傾向：</b> 全${state.data.length.toLocaleString('ja-JP')}回中、シングル出現率は <b>${((s.patternCounts.single / state.data.length) * 100).toFixed(1)}%</b>（理論比率: ${DIGITS === 4 ? '50.4%' : '72.0%'}）でほぼ理論値通りに収束しています。
+        </div>
+        <div class="callout">
+          <b>次回抽せん案内：</b> ナンバーズは毎週月曜日〜金曜日の毎日（祝日除く）抽せんが行われます。
+        </div>
+      `;
+    }
 
-    // Odd/Even & High/Low & Sum summary
-    const oddDist = {};
-    const hlDist = {};
-    rows.forEach((r) => {
-      const ok = `${oddCount(r.digits)}:${DIGITS - oddCount(r.digits)}`;
-      oddDist[ok] = (oddDist[ok] || 0) + 1;
-      const hk = `${highCount(r.digits)}:${DIGITS - highCount(r.digits)}`;
-      hlDist[hk] = (hlDist[hk] || 0) + 1;
-    });
-    renderBars('oddDistBars', Object.entries(oddDist).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: `奇偶 ${k}`, value: v, max: s.total, display: `${v}回 (${((v / s.total) * 100).toFixed(1)}%)` })));
-    renderBars('hlDistBars', Object.entries(hlDist).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: `大小 ${k}`, value: v, max: s.total, display: `${v}回 (${((v / s.total) * 100).toFixed(1)}%)` })), 'warn');
-
-    if ($('statsSummaryMetrics')) {
-      $('statsSummaryMetrics').innerHTML = `
-        <div class="metric"><div class="k">平均合計値</div><div class="v">${s.avgSum.toFixed(1)}</div></div>
-        <div class="metric"><div class="k">前回引っ張り発生率</div><div class="v">${(s.repeatRate * 100).toFixed(1)}%</div></div>
-        <div class="metric"><div class="k">ストレート平均</div><div class="v">${yen(s.avgPrizes.straight)}</div></div>
-        <div class="metric"><div class="k">ボックス平均</div><div class="v">${yen(s.avgPrizes.box)}</div></div>
+    const rt = $('recentTable');
+    if (rt) {
+      const rows = state.data.slice(-10).reverse();
+      rt.innerHTML = `
+        <thead><tr><th>回号</th><th>抽せん日</th><th>当選番号</th><th>合計</th><th>ストレート賞金</th><th>口数</th><th>ボックス賞金</th><th>口数</th></tr></thead>
+        <tbody>
+          ${rows.map((r) => `
+            <tr>
+              <td class="mono font-bold">第${r.draw}回</td>
+              <td class="nowrap">${r.date}</td>
+              <td>${tilesHTML(r.num, true, false)}</td>
+              <td class="mono font-bold">${digitSum(r.num.split('').map(Number))}</td>
+              <td class="mono nowrap">${yen(getPrize(r, 'straight'))}</td>
+              <td class="mono">${getWinners(r, 'straight')}口</td>
+              <td class="mono nowrap">${yen(getPrize(r, 'box'))}</td>
+              <td class="mono">${getWinners(r, 'box')}口</td>
+            </tr>
+          `).join('')}
+        </tbody>
       `;
     }
   }
 
-  function renderRulesAndAnalyzer() {
+  // 2. Digit Heatmap Screen
+  function renderStats() {
+    const scope = $('statsScope')?.value || 'all';
+    let rows = state.data;
+    if (scope !== 'all') {
+      const limit = Number(scope);
+      rows = state.data.slice(-limit);
+    }
+    const s = computeStats(rows);
+
+    if ($('statsScopeBadge')) {
+      $('statsScopeBadge').textContent = `集計対象：${s.total.toLocaleString('ja-JP')}回分`;
+    }
+
+    const hm = $('posHeatmap');
+    if (hm) {
+      const posLabels = DIGITS === 4 ? ['千の位', '百の位', '十の位', '一の位'] : ['百の位', '十の位', '一の位'];
+      const maxF = Math.max(...s.posFreq.flat(), 1);
+      const minF = Math.min(...s.posFreq.flat(), 0);
+
+      let head = '<thead><tr><th>桁</th>';
+      for (let d = 0; d <= 9; d++) head += `<th>${d}</th>`;
+      head += '</tr></thead>';
+
+      let body = '<tbody>';
+      posLabels.forEach((lbl, pos) => {
+        body += `<tr><td class="font-bold nowrap">${lbl}</td>`;
+        for (let d = 0; d <= 9; d++) {
+          const val = s.posFreq[pos][d];
+          const drought = s.posDrought[pos][d];
+          const ratio = (val - minF) / (maxF - minF || 1);
+          const cls = ratio > 0.7 ? 'hm-hi' : (ratio > 0.4 ? 'hm-mid' : 'hm-lo');
+          body += `<td class="${cls}"><div class="mono font-bold">${val}</div><div class="tiny muted" title="未出現">${drought}無</div></td>`;
+        }
+        body += '</tr>';
+      });
+      body += '</tbody>';
+      hm.innerHTML = `<table class="hm-pos-table">${head}${body}</table>`;
+    }
+  }
+
+  // 3. Pattern & Type Detailed Screen
+  function renderPattern() {
     const s = state.stats;
-    if ($('rulesTableBox')) {
-      const rows = DIGITS === 3
-        ? [
-            ['ストレート', '3桁の数字と並び順が一致', '1 / 1,000（0.10%）', '90,000円', yen(s.avgPrizes.straight)],
-            ['ボックス（シングル時）', '3桁の数字が順不同で一致', '6 / 1,000（0.60%）', '15,000円', yen(s.avgPrizes.box)],
-            ['セット（ストレート）', 'ストレート＋ボックス半分ずつ', '1 / 1,000（0.10%）', '52,500円', yen(s.avgPrizes.setStraight)],
-            ['セット（ボックス）', 'ストレート＋ボックス半分ずつ', '5 / 1,000（0.50%）', '7,500円', yen(s.avgPrizes.setBox)],
-            ['ミニ（下2桁）', '下2桁の数字と並び順が一致', '1 / 100（1.00%）', '9,000円', yen(s.avgPrizes.mini)],
-          ]
-        : [
-            ['ストレート', '4桁の数字と並び順が一致', '1 / 10,000（0.01%）', '900,000円', yen(s.avgPrizes.straight)],
-            ['ボックス（シングル時）', '4桁の数字が順不同で一致', '24 / 10,000（0.24%）', '37,500円', yen(s.avgPrizes.box)],
-            ['セット（ストレート）', 'ストレート＋ボックス半分ずつ', '1 / 10,000（0.01%）', '468,700円', yen(s.avgPrizes.setStraight)],
-            ['セット（ボックス）', 'ストレート＋ボックス半分ずつ', '23 / 10,000（0.23%）', '18,700円', yen(s.avgPrizes.setBox)],
-          ];
-      $('rulesTableBox').innerHTML = `<table><thead><tr><th>申込タイプ</th><th>当選条件</th><th>理論確率</th><th>理論当選金</th><th>実測平均（${s.total}回）</th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td><td class="mono"><b>${r[4]}</b></td></tr>`).join('')}</tbody></table>`;
+    const total = state.data.length;
+
+    const pc = $('patternCardsContainer');
+    if (pc) {
+      if (DIGITS === 3) {
+        const sCnt = s.patternCounts.single || 0;
+        const dCnt = s.patternCounts.double || 0;
+        const tCnt = s.patternCounts.triple || 0;
+        pc.innerHTML = `
+          <div class="card" style="text-align:center">
+            <b>シングル（全て異数）</b>
+            <div style="font-size:22px;font-weight:900;color:var(--navy);margin:6px 0">${((sCnt / total) * 100).toFixed(1)}%</div>
+            <span class="muted small">${sCnt}回 / 理論: 72.0%</span>
+          </div>
+          <div class="card" style="text-align:center">
+            <b>ダブル（2桁同数）</b>
+            <div style="font-size:22px;font-weight:900;color:var(--navy);margin:6px 0">${((dCnt / total) * 100).toFixed(1)}%</div>
+            <span class="muted small">${dCnt}回 / 理論: 27.0%</span>
+          </div>
+          <div class="card" style="text-align:center">
+            <b>トリプル（3桁ゾロ目）</b>
+            <div style="font-size:22px;font-weight:900;color:var(--navy);margin:6px 0">${((tCnt / total) * 100).toFixed(1)}%</div>
+            <span class="muted small">${tCnt}回 / 理論: 1.0%</span>
+          </div>
+        `;
+      } else {
+        const sCnt = s.patternCounts.single || 0;
+        const dCnt = s.patternCounts.double || 0;
+        const ddCnt = s.patternCounts['double-double'] || 0;
+        const tCnt = s.patternCounts.triple || 0;
+        const fCnt = s.patternCounts.four || 0;
+        pc.innerHTML = `
+          <div class="card" style="text-align:center"><b>シングル</b><div style="font-size:20px;font-weight:900;color:var(--navy);margin:4px 0">${((sCnt / total) * 100).toFixed(1)}%</div><span class="muted small">${sCnt}回 / 理論: 50.4%</span></div>
+          <div class="card" style="text-align:center"><b>ダブル</b><div style="font-size:20px;font-weight:900;color:var(--navy);margin:4px 0">${((dCnt / total) * 100).toFixed(1)}%</div><span class="muted small">${dCnt}回 / 理論: 43.2%</span></div>
+          <div class="card" style="text-align:center"><b>ダブルダブル</b><div style="font-size:20px;font-weight:900;color:var(--navy);margin:4px 0">${((ddCnt / total) * 100).toFixed(1)}%</div><span class="muted small">${ddCnt}回 / 理論: 2.7%</span></div>
+          <div class="card" style="text-align:center"><b>トリプル</b><div style="font-size:20px;font-weight:900;color:var(--navy);margin:4px 0">${((tCnt / total) * 100).toFixed(1)}%</div><span class="muted small">${tCnt}回 / 理論: 3.6%</span></div>
+          <div class="card" style="text-align:center"><b>フォース</b><div style="font-size:20px;font-weight:900;color:var(--navy);margin:4px 0">${((fCnt / total) * 100).toFixed(1)}%</div><span class="muted small">${fCnt}回 / 理論: 0.1%</span></div>
+        `;
+      }
     }
-    analyzeInputNumber();
-  }
 
-  function analyzeInputNumber() {
-    const input = $('myNumInput');
-    const out = $('myNumResult');
-    if (!input || !out) return;
-    const raw = (input.value || '').replace(/[^\d]/g, '');
-    if (raw.length !== DIGITS) {
-      out.innerHTML = `<p class="muted">${DIGITS}桁の数字（例: ${DIGITS === 4 ? '1234' : '518'}）を入力すると、パターン分類・ボックス通り数・過去${state.data.length}回での一致履歴を診断します。</p>`;
-      return;
-    }
-    const ds = raw.split('').map(Number);
-    const pt = patternType(ds);
-    const bk = boxKey(raw);
-    const stHits = state.data.filter((r) => r.num === raw);
-    const bxHits = state.data.filter((r) => boxKey(r.num) === bk);
-    const mnHits = DIGITS === 3 ? state.data.filter((r) => r.num.slice(-2) === raw.slice(-2)) : [];
+    renderBars(
+      'oddDistBars',
+      Object.keys(s.oddDist).sort((a,b)=>Number(a)-Number(b)).map(k => ({
+        label: `奇数 ${k} : 偶数 ${DIGITS - Number(k)}`,
+        val: s.oddDist[k],
+        unit: '回'
+      }))
+    );
 
-    out.innerHTML = `
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px">
-        ${tilesHTML(raw, false, true)}
-        <div>
-          <span class="pill good">${pt.label}</span>
-          <span class="pill">合計 ${digitSum(ds)}</span>
-          <span class="pill">奇偶 ${oddCount(ds)}:${DIGITS - oddCount(ds)}</span>
-          <span class="pill">ボックス ${pt.perms}通り</span>
-        </div>
-      </div>
-      <div class="pattern-result-grid">
-        <div class="metric"><div class="k">ストレート理論確率</div><div class="v">1 / ${TOTAL_COMBOS.toLocaleString('ja-JP')}</div></div>
-        <div class="metric"><div class="k">ボックス理論確率</div><div class="v">${pt.perms} / ${TOTAL_COMBOS.toLocaleString('ja-JP')}</div></div>
-        <div class="metric"><div class="k">過去ストレート一致</div><div class="v">${stHits.length}回</div></div>
-        <div class="metric"><div class="k">過去ボックス一致</div><div class="v">${bxHits.length}回</div></div>
-      </div>
-      ${DIGITS === 3 ? `<p class="small muted" style="margin-top:10px">下2桁「*${raw.slice(-2)}」のミニ過去一致：<b>${mnHits.length}回</b>（直近${state.data.length}回中 / 期待値 ${(state.data.length / 100).toFixed(1)}回）</p>` : ''}
-      ${bxHits.length ? `<p class="small muted" style="margin-top:6px">ボックス一致の直近出現回：${bxHits.slice(-5).reverse().map((r) => `第${r.draw}回(${r.num})`).join(' / ')}</p>` : ''}
-    `;
-  }
+    renderBars(
+      'hlDistBars',
+      Object.keys(s.hlDist).sort((a,b)=>Number(a)-Number(b)).map(k => ({
+        label: `大(5〜9) ${k} : 小(0〜4) ${DIGITS - Number(k)}`,
+        val: s.hlDist[k],
+        unit: '回'
+      }))
+    );
 
-  function generateNumbers() {
-    const mode = $('genMode').value;
-    const patFilter = $('genPattern').value;
-    const count = Math.max(1, Math.min(20, Number($('genCount').value || 5)));
-    const sumMin = Number($('genSumMin').value || 0);
-    const sumMax = Number($('genSumMax').value || DIGITS * 9);
-    const excluded = new Set(($('genExclude').value || '').replace(/[^\d]/g, '').split('').map(Number));
-    const fixed = Array.from({ length: DIGITS }, (_, i) => {
-      const v = $(`fixPos${i}`)?.value.trim();
-      return v !== '' && /^[0-9]$/.test(v) ? Number(v) : null;
+    const sumBuckets = DIGITS === 3
+      ? [
+          { label: '00〜08（極小）', min: 0, max: 8, count: 0 },
+          { label: '09〜12（低め）', min: 9, max: 12, count: 0 },
+          { label: '13〜15（最頻中心）', min: 13, max: 15, count: 0 },
+          { label: '16〜19（高め）', min: 16, max: 19, count: 0 },
+          { label: '20〜27（極大）', min: 20, max: 27, count: 0 }
+        ]
+      : [
+          { label: '00〜11（極小）', min: 0, max: 11, count: 0 },
+          { label: '12〜16（低め）', min: 12, max: 16, count: 0 },
+          { label: '17〜19（最頻中心）', min: 17, max: 19, count: 0 },
+          { label: '20〜24（高め）', min: 20, max: 24, count: 0 },
+          { label: '25〜36（極大）', min: 25, max: 36, count: 0 }
+        ];
+
+    state.data.forEach(r => {
+      const sVal = digitSum(r.num.split('').map(Number));
+      const b = sumBuckets.find(x => sVal >= x.min && sVal <= x.max);
+      if (b) b.count++;
     });
 
-    const s = state.stats;
-    const pickDigit = (pos) => {
-      if (fixed[pos] !== null) return fixed[pos];
-      const cands = [...Array(10).keys()].filter((d) => !excluded.has(d));
-      const pool = cands.length ? cands : [...Array(10).keys()];
-      const weights = pool.map((d) => {
-        if (mode === 'random') return 1;
-        if (mode === 'hot') return s.posFreq[pos][d] + 1;
-        if (mode === 'due') return s.absence[d] + 1.5;
-        return (s.posFreq[pos][d] / Math.max(1, s.total / 10)) * 0.6 + (s.absence[d] + 1) * 0.25 + 0.5;
-      });
-      const sumW = weights.reduce((a, b) => a + b, 0);
-      let r = Math.random() * sumW;
-      for (let i = 0; i < pool.length; i++) {
-        r -= weights[i];
-        if (r <= 0) return pool[i];
-      }
-      return pool[pool.length - 1];
-    };
+    renderBars('sumDistBars', sumBuckets.map(x => ({ label: x.label, val: x.count, unit: '回' })), 'good');
+  }
 
-    const out = [];
-    const seen = new Set();
-    let guard = 0;
-    while (out.length < count && guard < count * 250) {
-      guard++;
-      const ds = Array.from({ length: DIGITS }, (_, pos) => pickDigit(pos));
-      const numStr = ds.join('');
-      if (seen.has(numStr)) continue;
-      const sm = digitSum(ds);
-      if (sm < sumMin || sm > sumMax) continue;
-      const pt = patternType(ds);
-      if (patFilter !== 'any' && pt.code !== patFilter) continue;
-      seen.add(numStr);
-      out.push({ num: numStr, digits: ds, pt, sum: sm, odd: oddCount(ds) });
+  // 4. Advanced Backtest & Repeat Numbers Engine
+  function runBacktest() {
+    const strategy = $('btStrategy')?.value || 'custom';
+    const scopeVal = $('btScope')?.value || '500';
+    const betType = $('btBetType')?.value || 'straight';
+    const customInput = ($('btCustomNum')?.value || '').replace(/[^\d]/g, '');
+
+    let testRows = state.data;
+    if (scopeVal !== 'all') {
+      const limit = Number(scopeVal);
+      testRows = state.data.slice(-limit);
     }
-    state.generated = out;
-    if (!out.length) {
-      $('generatedBox').innerHTML = `<div class="warnbox">条件が厳しすぎるため生成できませんでした。合計範囲や除外数字を緩めて再実行してください。</div>`;
+    if (testRows.length < 10) { toast('バックテストには最低10回以上が必要です。'); return; }
+
+    const s = state.stats;
+    let targetNum = customInput;
+    if (strategy !== 'custom' || targetNum.length !== DIGITS) {
+      if (strategy === 'hot') {
+        targetNum = Array.from({ length: DIGITS }, (_, pos) =>
+          Array.from({ length: 10 }, (_, d) => d).sort((a, b) => s.posFreq[pos][b] - s.posFreq[pos][a])[0]
+        ).join('');
+      } else if (strategy === 'single') {
+        targetNum = DIGITS === 4 ? '1234' : '123';
+      } else if (strategy === 'double') {
+        targetNum = DIGITS === 4 ? '1123' : '112';
+      } else {
+        targetNum = DIGITS === 4 ? '1234' : '518';
+      }
+    }
+
+    const targetBK = boxKey(targetNum);
+    const targetMini = targetNum.slice(-2);
+
+    let hitCount = 0;
+    let totalPrize = 0;
+    const totalCost = testRows.length * TICKET_PRICE;
+    const auditRows = [];
+
+    testRows.forEach((r, idx) => {
+      let isHit = false;
+      let won = 0;
+
+      if (betType === 'straight') {
+        if (r.num === targetNum) { isHit = true; won = getPrize(r, 'straight'); }
+      } else if (betType === 'box') {
+        if (boxKey(r.num) === targetBK) { isHit = true; won = getPrize(r, 'box'); }
+      } else if (betType === 'set') {
+        if (r.num === targetNum) { isHit = true; won = getPrize(r, 'setStraight') || (getPrize(r, 'straight') / 2); }
+        else if (boxKey(r.num) === targetBK) { isHit = true; won = getPrize(r, 'setBox') || (getPrize(r, 'box') / 2); }
+      } else if (betType === 'mini' && DIGITS === 3) {
+        if (r.num.slice(-2) === targetMini) { isHit = true; won = getPrize(r, 'mini'); }
+      }
+
+      if (isHit) {
+        hitCount++;
+        totalPrize += won;
+        auditRows.push({ draw: r, prize: won });
+      }
+    });
+
+    const recoveryRate = totalCost > 0 ? ((totalPrize / totalCost) * 100).toFixed(1) : 0;
+    const hitRate = ((hitCount / testRows.length) * 100).toFixed(2);
+
+    const vb = $('btVerdictBox');
+    if (vb) {
+      const cls = recoveryRate >= 100 ? 'good' : (recoveryRate >= 45 ? 'warn' : 'bad');
+      vb.className = `backtest-verdict-box ${cls}`;
+      vb.innerHTML = `
+        <div class="backtest-verdict-text">
+          <strong>検証数字: ${targetNum} （申込: ${$('btBetType').options[$('btBetType').selectedIndex].text}）</strong>
+          <p>対象期間 ${testRows.length.toLocaleString('ja-JP')}回中、的中のべ ${hitCount}回 （当せん率: ${hitRate}%）</p>
+        </div>
+        <div class="backtest-return-pill">回収率 ${recoveryRate}%</div>
+      `;
+    }
+
+    const btm = $('btMetricsGrid');
+    if (btm) {
+      btm.innerHTML = `
+        <div class="card metric"><div class="k">検証抽せん回数</div><div class="v">${testRows.length.toLocaleString('ja-JP')}回</div><div class="tiny muted">対象期間</div></div>
+        <div class="card metric"><div class="k">総購入金額</div><div class="v">¥${totalCost.toLocaleString('ja-JP')}</div><div class="tiny muted">¥200 × ${testRows.length}回</div></div>
+        <div class="card metric"><div class="k">払戻金合計</div><div class="v" style="color:var(--navy)">¥${totalPrize.toLocaleString('ja-JP')}</div><div class="tiny muted">的中回数: ${hitCount}回</div></div>
+        <div class="card metric"><div class="k">総合回収率</div><div class="v" style="color:${recoveryRate >= 80 ? 'var(--gold-dark)' : 'var(--navy)'}">${recoveryRate}%</div><div class="tiny muted">期待回収率目安: 約45%</div></div>
+      `;
+    }
+
+    const btb = $('btAuditTableBody');
+    if (btb) {
+      if (!auditRows.length) {
+        btb.innerHTML = '<tr><td colspan="4" class="text-center muted">この期間での的中実績はありませんでした。</td></tr>';
+      } else {
+        btb.innerHTML = auditRows.slice(-15).reverse().map(ar => `
+          <tr>
+            <td class="mono font-bold">第${ar.draw.draw}回</td>
+            <td>${ar.draw.date}</td>
+            <td>${tilesHTML(ar.draw.num, true, false)}</td>
+            <td class="mono font-bold" style="color:var(--navy)">${yen(ar.prize)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Repeat Digits Metric
+    let repeatCount = 0;
+    for (let i = 1; i < state.data.length; i++) {
+      const prev = state.data[i - 1].num.split('');
+      const cur = state.data[i].num.split('');
+      if (cur.some(d => prev.includes(d))) repeatCount++;
+    }
+    const rmb = $('repeatMetricBox');
+    if (rmb) {
+      const rPct = ((repeatCount / (state.data.length - 1)) * 100).toFixed(1);
+      rmb.innerHTML = `
+        <div class="metric"><div class="k">前回到来率 (引っ張り)</div><div class="v">${rPct}%</div><div class="tiny muted">前回の数字が1桁以上連続出現</div></div>
+        <div class="metric"><div class="k">連続なし (完全入替)</div><div class="v">${(100 - Number(rPct)).toFixed(1)}%</div><div class="tiny muted">前回の数字を含まない回</div></div>
+      `;
+    }
+
+    toast('バックテスト検証が完了しました。');
+  }
+
+  // 5. Generator
+  function generateNumbers() {
+    const count = Math.min(10, Math.max(1, Number($('genCount')?.value || 5)));
+    const mode = $('genMode')?.value || 'balanced';
+    const axis = ($('genAxisInput')?.value || '').replace(/[^\d]/g, '');
+    const exclude = ($('genExcludeInput')?.value || '').replace(/[^\d]/g, '');
+
+    const excludeSet = new Set(exclude.split(''));
+    const s = state.stats;
+    const results = [];
+
+    for (let c = 0; c < count; c++) {
+      let attempts = 0;
+      let digits = [];
+
+      while (attempts < 500) {
+        attempts++;
+        digits = [];
+        for (let pos = 0; pos < DIGITS; pos++) {
+          if (pos < axis.length) {
+            digits.push(Number(axis[pos]));
+          } else {
+            let d;
+            if (mode === 'hot' && Math.random() < 0.6) {
+              const topList = Array.from({ length: 10 }, (_, i) => i).sort((x, y) => s.posFreq[pos][y] - s.posFreq[pos][x]);
+              d = topList[Math.floor(Math.random() * 4)];
+            } else {
+              d = Math.floor(Math.random() * 10);
+            }
+            digits.push(d);
+          }
+        }
+
+        if (digits.some(d => excludeSet.has(String(d)))) continue;
+
+        const pt = patternType(digits);
+        if (mode === 'single' && pt.type !== 'single') continue;
+        if (mode === 'double' && !pt.type.includes('double')) continue;
+
+        break;
+      }
+
+      results.push(digits.join(''));
+    }
+
+    state.generated = results;
+    renderGeneratedResults();
+    toast(`${results.length}組の数字を生成しました。`);
+  }
+
+  function renderGeneratedResults() {
+    const container = $('generatedResultsContainer');
+    if (!container) return;
+
+    if (!state.generated.length) {
+      container.innerHTML = '<p class="muted">条件を選択して「数字を生成する」ボタンを押してください。</p>';
       return;
     }
-    $('generatedBox').innerHTML = out.map((x, idx) => `
-      <div class="pick-card">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <span class="small muted mono">#${idx + 1}</span>
-          ${tilesHTML(x.num, true)}
+
+    container.innerHTML = state.generated.map((numStr, idx) => {
+      const ds = numStr.split('').map(Number);
+      const pt = patternType(ds);
+      return `
+        <div class="gen-loto-card">
+          <div>
+            <div style="font-size:11px;font-weight:900;color:var(--muted);margin-bottom:6px">候補 ${idx + 1} / ${pt.label} / 合計 ${digitSum(ds)}</div>
+            ${tilesHTML(numStr, false, true)}
+          </div>
+          <div class="gen-loto-tools">
+            <button type="button" class="btn ghost copy-btn" data-nums="${numStr}">コピー</button>
+            <button type="button" class="btn ghost memo-btn" data-nums="${numStr}">メモ保存</button>
+            <button type="button" class="btn ghost share-btn" data-nums="${numStr}">X共有</button>
+            <button type="button" class="btn gold add-print-btn" data-nums="${numStr}">印刷へ追加</button>
+          </div>
         </div>
-        <div class="pick-meta">
-          <span class="tag good">${x.pt.label}（${x.pt.perms}通り）</span>
-          <span class="tag">合計 ${x.sum}</span>
-          <span class="tag">奇偶 ${x.odd}:${DIGITS - x.odd}</span>
-          <button class="btn ghost copy-num" data-copy="${x.num}" style="min-height:34px;padding:5px 11px;font-size:12px">コピー</button>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
+
+    container.querySelectorAll('.copy-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        navigator.clipboard.writeText(b.dataset.nums).then(() => toast(`コピーしました: ${b.dataset.nums}`));
+      });
+    });
+
+    container.querySelectorAll('.memo-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const list = JSON.parse(localStorage.getItem(MEMO_STORAGE_KEY) || '[]');
+        const today = new Date().toISOString().split('T')[0];
+        list.unshift({ id: Date.now(), game: GAME, numbers: b.dataset.nums, date: today });
+        localStorage.setItem(MEMO_STORAGE_KEY, JSON.stringify(list));
+        toast('購入メモに保存しました！');
+      });
+    });
+
+    container.querySelectorAll('.share-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        if (window.shareNumbersToX) window.shareNumbersToX(GAME_LABEL, b.dataset.nums);
+      });
+    });
+
+    container.querySelectorAll('.add-print-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.printList.push(b.dataset.nums);
+        renderPrintSlip();
+        toast('マークシート控えに追加しました。');
+      });
+    });
   }
 
-  function selectedCheckDraw() {
-    const direct = Number($('checkDrawInput')?.value || 0);
-    const drawNo = direct > 0 ? direct : Number($('checkDraw')?.value || 0);
-    return state.data.find((x) => x.draw === drawNo) || state.data[state.data.length - 1];
-  }
-
+  // 6. Prize Checker
   function renderCheckOptions() {
     const sel = $('checkDraw');
-    if (!sel) return;
-    sel.innerHTML = state.data.slice(-300).reverse().map((r) => `<option value="${r.draw}">第${r.draw}回 (${r.date}) · ${r.num}</option>`).join('');
+    if (!sel || !state.data.length) return;
+    const latest = state.data[state.data.length - 1];
+    sel.innerHTML = `
+      <option value="${latest.draw}">最新 第${latest.draw}回 (${latest.date})</option>
+      ${state.data.slice(-30).reverse().map(r => `<option value="${r.draw}">第${r.draw}回 (${r.date})</option>`).join('')}
+    `;
     renderCheckTarget();
   }
 
-  function renderCheckTarget() {
-    const r = selectedCheckDraw();
-    if (!r || !$('checkTarget')) return;
-    $('checkTarget').innerHTML = `<div class="callout"><b>確認対象：第${r.draw}回（${r.date}）</b><div style="margin:10px 0">${tilesHTML(r.num, false, true)}</div>${prizeCardsHTML(r)}</div>`;
+  function selectedCheckDraw() {
+    const manual = parseInt($('checkDrawInput')?.value, 10);
+    if (!isNaN(manual) && manual > 0) {
+      return state.data.find(r => r.draw === manual) || null;
+    }
+    const val = parseInt($('checkDraw')?.value, 10);
+    return state.data.find(r => r.draw === val) || state.data[state.data.length - 1];
   }
 
-  function runCheck() {
-    const r = selectedCheckDraw();
-    const bet = $('checkType').value;
-    const lines = ($('checkInput').value || '').split(/\r?\n/).map((l) => l.replace(/[^\d]/g, '')).filter((l) => l.length === DIGITS);
-    if (!lines.length) {
-      $('checkResult').innerHTML = `<div class="warnbox">${DIGITS}桁の数字を1行につき1つ入力してください。</div>`;
-      return;
-    }
-    const targetBox = boxKey(r.num);
-    let totalWon = 0;
-    const rows = lines.map((num, idx) => {
-      const isSt = num === r.num;
-      const isBx = boxKey(num) === targetBox;
-      const isMn = DIGITS === 3 && num.slice(-2) === r.num.slice(-2);
-      let status = 'はずれ', prize = 0, cls = 'pill';
-      if (bet === 'straight' && isSt) { status = 'ストレート当選'; prize = r.prizes.straight; cls = 'pill good'; }
-      else if (bet === 'box' && isBx) { status = 'ボックス当選'; prize = r.prizes.box; cls = 'pill good'; }
-      else if (bet === 'set') {
-        if (isSt) { status = 'セット（ストレート）当選'; prize = r.prizes.setStraight; cls = 'pill good'; }
-        else if (isBx) { status = 'セット（ボックス）当選'; prize = r.prizes.setBox; cls = 'pill good'; }
-      } else if (bet === 'mini' && isMn) { status = 'ミニ当選'; prize = r.prizes.mini || 0; cls = 'pill good'; }
-      totalWon += prize;
-      return `<tr><td class="mono">#${idx + 1}</td><td>${tilesHTML(num, true)}</td><td><span class="${cls}">${status}</span></td><td class="mono"><b>${prize > 0 ? yen(prize) : '-'}</b></td></tr>`;
-    }).join('');
-    $('checkResult').innerHTML = `
-      <div class="callout" style="margin-bottom:12px">照合口数：<b>${lines.length}口</b>（購入目安 ${(lines.length * 200).toLocaleString('ja-JP')}円） ｜ 当選合計：<b>${yen(totalWon)}</b></div>
-      <div class="table-wrap"><table><thead><tr><th>#</th><th>申込数字</th><th>判定</th><th>当選金（参考）</th></tr></thead><tbody>${rows}</tbody></table></div>
+  function renderCheckTarget() {
+    const draw = selectedCheckDraw();
+    const box = $('checkTargetBox');
+    if (!box || !draw) return;
+    box.innerHTML = `
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">判定対象：第${draw.draw}回 (${draw.date})</div>
+      ${tilesHTML(draw.num, false, true)}
     `;
   }
 
+  function runCheck() {
+    const draw = selectedCheckDraw();
+    if (!draw) { toast('抽せん回が見つかりません。'); return; }
+
+    const inputVal = ($('checkInput')?.value || '').trim();
+    const betType = $('checkBetType')?.value || 'straight';
+    const lines = inputVal.split('\n').map(l => l.replace(/[^\d]/g, '')).filter(Boolean);
+    if (!lines.length) { toast('確認する数字を入力してください。'); return; }
+
+    const resBox = $('checkResultBox');
+    if (!resBox) return;
+
+    let totalWon = 0;
+    const hitsArr = [];
+    const drawBK = boxKey(draw.num);
+    const drawMini = draw.num.slice(-2);
+
+    lines.forEach((numStr, idx) => {
+      if (numStr.length !== DIGITS) {
+        hitsArr.push(`<div class="callout bad">口${idx + 1}: 数字が${DIGITS}桁ではありません (${numStr})</div>`);
+        return;
+      }
+
+      let won = 0;
+      let label = '不的中';
+      if (betType === 'straight') {
+        if (numStr === draw.num) { won = getPrize(draw, 'straight'); label = 'ストレート当せん！'; }
+      } else if (betType === 'box') {
+        if (boxKey(numStr) === drawBK) { won = getPrize(draw, 'box'); label = 'ボックス当せん！'; }
+      } else if (betType === 'set') {
+        if (numStr === draw.num) { won = getPrize(draw, 'setStraight') || (getPrize(draw, 'straight') / 2); label = 'セット（ストレート）当せん！'; }
+        else if (boxKey(numStr) === drawBK) { won = getPrize(draw, 'setBox') || (getPrize(draw, 'box') / 2); label = 'セット（ボックス）当せん！'; }
+      } else if (betType === 'mini' && DIGITS === 3) {
+        if (numStr.slice(-2) === drawMini) { won = getPrize(draw, 'mini'); label = 'ミニ当せん！'; }
+      }
+
+      if (won > 0) totalWon += won;
+      const hitDigits = numStr.split('').map((d, i) => d === draw.num[i]);
+
+      hitsArr.push(`
+        <div class="gen-loto-card">
+          <div>
+            <div style="font-size:11px;font-weight:900;margin-bottom:4px">口 ${idx + 1}：${label} ${won > 0 ? yen(won) : ''}</div>
+            ${tilesHTML(numStr, true, true, hitDigits)}
+          </div>
+          <div>
+            ${won > 0 ? `<span class="pill good" style="font-weight:900">${label}</span>` : '<span class="muted small">ハズレ</span>'}
+          </div>
+        </div>
+      `);
+    });
+
+    resBox.innerHTML = `
+      <div class="callout ${totalWon > 0 ? 'good' : ''}" style="margin-bottom:14px">
+        <b>判定結果合計：</b> 当せん金額合計 <span class="badge ${totalWon > 0 ? 'hot' : ''}" style="font-size:16px">${yen(totalWon)}</span>
+      </div>
+      ${hitsArr.join('')}
+    `;
+    toast('当せん判定を完了しました。');
+  }
+
+  // 7. Print Slip
+  function renderPrintSlip() {
+    const card = $('printSlipCard');
+    if (!card) return;
+    if (!state.printList.length) {
+      card.innerHTML = '<p class="muted">数字生成画面から「印刷へ追加」を押すと、ここにマークシート購入控えが追加されます。</p>';
+      return;
+    }
+
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;border-bottom:2px solid var(--gold);padding-bottom:10px">
+        <div>
+          <b style="font-size:16px;color:var(--navy)">${GAME_LABEL} マークシート購入控え</b>
+          <div class="muted small">合計 ${state.printList.length}口 / ¥${(state.printList.length * TICKET_PRICE).toLocaleString('ja-JP')}</div>
+        </div>
+        <button type="button" class="btn gold" id="printTriggerBtn">印刷する (Ctrl+P)</button>
+      </div>
+      <div class="marksheet-list">
+        ${state.printList.map((numStr, idx) => `
+          <div class="marksheet-row">
+            <div>
+              <span class="mono font-bold" style="font-size:13px;margin-right:12px">組合せ ${String.fromCharCode(65 + (idx % 26))}：</span>
+              ${tilesHTML(numStr, true, true)}
+            </div>
+            <div class="mono small muted">ストレート 1口 (¥${TICKET_PRICE})</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    $('printTriggerBtn')?.addEventListener('click', () => window.print());
+  }
+
+  // 8. Data Search Table
   function renderDataTable() {
-    const q = ($('dataSearch')?.value || '').trim();
-    const lim = $('dataLimit')?.value || '100';
+    const query = ($('dataSearch')?.value || '').trim();
+    const limitVal = $('dataLimit')?.value || '100';
     let rows = state.data.slice().reverse();
-    if (q) {
-      const qDigits = q.replace(/[^\d]/g, '');
-      const qBox = qDigits.length === DIGITS ? boxKey(qDigits) : '';
-      rows = rows.filter((r) => String(r.draw).includes(q) || r.date.includes(q) || r.num.includes(q) || (qBox && boxKey(r.num) === qBox));
+
+    if (query) {
+      rows = rows.filter(r => String(r.draw).includes(query) || r.date.includes(query) || r.num.includes(query));
     }
-    const matchedTotal = rows.length;
-    const cap = lim === 'all' ? (q ? 1000 : 500) : Number(lim);
-    rows = rows.slice(0, cap);
-    if ($('dataCountInfo')) {
-      $('dataCountInfo').textContent = q
-        ? `検索一致 ${matchedTotal.toLocaleString()}件中 ${rows.length.toLocaleString()}件を表示（全${state.data.length.toLocaleString()}回対象）`
-        : `全${state.data.length.toLocaleString()}回中 最新${rows.length.toLocaleString()}件を表示（回号・日付・数字検索で最大1,000件表示／全件はCSV・JSON保存対応）`;
+
+    if (limitVal !== 'all') {
+      rows = rows.slice(0, Number(limitVal));
     }
-    $('dataTable').innerHTML = `<thead><tr><th>回号</th><th>抽選日</th><th>当せん番号</th><th>構成</th><th>合計</th><th>ストレート</th><th>ボックス</th><th>セット（ST）</th><th>セット（BX）</th>${DIGITS === 3 ? '<th>ミニ</th>' : ''}</tr></thead><tbody>${rows.length ? rows.map((r) => `<tr><td class="mono"><b>${r.draw}</b></td><td class="nowrap">${r.date}</td><td>${tilesHTML(r.num, true)}</td><td>${patternType(r.digits).label}</td><td class="mono">${digitSum(r.digits)}</td><td class="nowrap mono">${yen(r.prizes.straight)}</td><td class="nowrap mono">${yen(r.prizes.box)}</td><td class="nowrap mono">${yen(r.prizes.setStraight)}</td><td class="nowrap mono">${yen(r.prizes.setBox)}</td>${DIGITS === 3 ? `<td class="nowrap mono">${yen(r.prizes.mini)}</td>` : ''}</tr>`).join('') : `<tr><td colspan="${DIGITS === 3 ? 10 : 9}" class="muted">該当する抽選データが見つかりませんでした。</td></tr>`}</tbody>`;
+
+    const tb = $('dataTableBody');
+    if (!tb) return;
+    tb.innerHTML = rows.map(r => `
+      <tr>
+        <td class="mono font-bold">第${r.draw}回</td>
+        <td class="nowrap">${r.date}</td>
+        <td>${tilesHTML(r.num, true, false)}</td>
+        <td class="mono font-bold">${digitSum(r.num.split('').map(Number))}</td>
+        <td class="mono nowrap">${yen(getPrize(r, 'straight'))}</td>
+        <td class="mono">${getWinners(r, 'straight')}口</td>
+        <td class="mono nowrap">${yen(getPrize(r, 'box'))}</td>
+        <td class="mono">${getWinners(r, 'box')}口</td>
+      </tr>
+    `).join('');
   }
 
   function downloadFile(filename, text, type) {
@@ -482,13 +828,16 @@
       navEl.classList.remove('open');
       if (mb) { mb.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }
     }
+    if (id === 'pattern') renderPattern();
+    if (id === 'advanced') runBacktest();
+    if (id === 'print') renderPrintSlip();
   }
 
   function renderAll() {
     state.stats = computeStats(state.data);
     renderDashboard();
     renderStats();
-    renderRulesAndAnalyzer();
+    renderPattern();
     renderCheckOptions();
     renderDataTable();
   }
@@ -498,79 +847,59 @@
       const b = e.target.closest('.tab');
       if (b) switchScreen(b.dataset.screen);
     });
-    $('tabbar')?.addEventListener('keydown', (e) => {
-      const tabs = Array.from(document.querySelectorAll('#tabbar .tab'));
-      const idx = tabs.indexOf(e.target.closest('.tab'));
-      if (idx < 0) return;
-      let next = -1;
-      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
-      else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = tabs.length - 1;
-      if (next >= 0) {
-        e.preventDefault();
-        tabs[next].focus();
-        switchScreen(tabs[next].dataset.screen);
+
+    $('mobileMenuBtn')?.addEventListener('click', () => {
+      const navEl = document.querySelector('nav.tabs');
+      const mb = $('mobileMenuBtn');
+      if (navEl) {
+        const isOpen = navEl.classList.toggle('open');
+        if (mb) {
+          mb.classList.toggle('open', isOpen);
+          mb.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
       }
     });
-    document.body.addEventListener('click', (e) => {
-      const g = e.target.closest('[data-goto]');
-      if (g) { switchScreen(g.dataset.goto); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      const c = e.target.closest('.copy-num');
-      if (c && navigator.clipboard) {
-        navigator.clipboard.writeText(c.dataset.copy).then(() => toast(`数字をコピーしました: ${c.dataset.copy}`));
-      }
+
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => switchScreen(btn.dataset.goto));
     });
-    const mb = $('mobileMenuBtn'), navEl = document.querySelector('nav.tabs');
-    if (mb && navEl) {
-      const close = () => { navEl.classList.remove('open'); mb.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); };
-      mb.addEventListener('click', () => { const o = navEl.classList.toggle('open'); mb.classList.toggle('open', o); mb.setAttribute('aria-expanded', o ? 'true' : 'false'); });
-      document.addEventListener('click', (e) => { if (navEl.classList.contains('open') && !navEl.contains(e.target) && !mb.contains(e.target)) close(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && navEl.classList.contains('open')) close(); });
-    }
+
     $('statsScope')?.addEventListener('change', renderStats);
-    $('myNumBtn')?.addEventListener('click', analyzeInputNumber);
-    $('myNumInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); analyzeInputNumber(); } });
-    $('myNumLatestBtn')?.addEventListener('click', () => {
-      const latest = state.data[state.data.length - 1];
-      if (latest) { $('myNumInput').value = latest.num; analyzeInputNumber(); }
-    });
+    $('runBacktestBtn')?.addEventListener('click', runBacktest);
     $('genBtn')?.addEventListener('click', generateNumbers);
-    $('genCsvBtn')?.addEventListener('click', () => {
-      if (!state.generated.length) return toast('先に数字を生成してください。');
-      const csv = 'num,pattern,perms,sum,odd\n' + state.generated.map((x) => `${x.num},${x.pt.label},${x.pt.perms},${x.sum},${x.odd}`).join('\n');
-      downloadFile(`${GAME}_generated.csv`, csv, 'text/csv;charset=utf-8');
-    });
+
     $('checkDraw')?.addEventListener('change', () => { if ($('checkDrawInput')) $('checkDrawInput').value = ''; renderCheckTarget(); });
     $('checkDrawInput')?.addEventListener('input', renderCheckTarget);
-    $('checkDrawInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); renderCheckTarget(); runCheck(); } });
     $('checkBtn')?.addEventListener('click', runCheck);
     $('checkSampleBtn')?.addEventListener('click', () => {
       const target = selectedCheckDraw() || state.data[state.data.length - 1];
-      if (target) $('checkInput').value = target.num + '\n' + target.num.split('').reverse().join('');
+      if (target) $('checkInput').value = target.num;
     });
+
     $('dataSearch')?.addEventListener('input', renderDataTable);
     $('dataLimit')?.addEventListener('change', renderDataTable);
     $('exportCsvBtn')?.addEventListener('click', () => {
-      const header = DIGITS === 3
-        ? 'draw,date,num,straight_winners,straight_prize,box_winners,box_prize,set_straight_winners,set_straight_prize,set_box_winners,set_box_prize,mini_winners,mini_prize\n'
-        : 'draw,date,num,straight_winners,straight_prize,box_winners,box_prize,set_straight_winners,set_straight_prize,set_box_winners,set_box_prize\n';
-      const body = state.data.map((r) => {
+      let header = (DIGITS === 3)
+        ? 'draw,date,number,straight_prize,straight_winners,box_prize,box_winners,set_straight_prize,set_straight_winners,set_box_prize,set_box_winners,mini_prize,mini_winners\n'
+        : 'draw,date,number,straight_prize,straight_winners,box_prize,box_winners,set_straight_prize,set_straight_winners,set_box_prize,set_box_winners\n';
+      const body = state.data.map(r => {
         const cols = [
-          r.draw, r.date, r.num,
-          r.winners.straight, r.prizes.straight,
-          r.winners.box, r.prizes.box,
-          r.winners.setStraight, r.prizes.setStraight,
-          r.winners.setBox, r.prizes.setBox,
+          r.draw, r.date, `"${r.num}"`,
+          getPrize(r, 'straight'), getWinners(r, 'straight'),
+          getPrize(r, 'box'), getWinners(r, 'box'),
+          getPrize(r, 'setStraight'), getWinners(r, 'setStraight'),
+          getPrize(r, 'setBox'), getWinners(r, 'setBox')
         ];
-        if (DIGITS === 3) cols.push(r.winners.mini || 0, r.prizes.mini || 0);
+        if (DIGITS === 3) {
+          cols.push(getPrize(r, 'mini'), getWinners(r, 'mini'));
+        }
         return cols.join(',');
       }).join('\n');
       downloadFile(`${GAME}_results.csv`, header + body, 'text/csv;charset=utf-8');
     });
+
     $('exportJsonBtn')?.addEventListener('click', () => {
-      const clean = state.data.map(({ digits, ...rest }) => rest);
-      downloadFile(`${GAME}_results.json`, JSON.stringify(clean), 'application/json');
+      downloadFile(`${GAME}_results.json`, JSON.stringify(state.data, null, 2), 'application/json');
     });
 
     const stBtn = $('scrollTopBtn');
@@ -579,20 +908,6 @@
       window.addEventListener('scroll', sync, { passive: true });
       stBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
       sync();
-    }
-
-    const revealEls = document.querySelectorAll('.reveal');
-    if (revealEls.length) {
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver((entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
-          });
-        }, { threshold: 0.08 });
-        revealEls.forEach((el) => io.observe(el));
-      } else {
-        revealEls.forEach((el) => el.classList.add('is-visible'));
-      }
     }
   }
 
@@ -608,19 +923,17 @@
   }
 
   async function boot() {
-    bindEvents();
     let rows = [];
     try {
       const res = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      rows = await res.json();
-    } catch (e) {
+      if (res.ok) rows = await res.json();
+    } catch (e) {}
+    if (!rows.length) {
       rows = await loadFallback();
     }
-    if (Array.isArray(rows) && rows.length) {
-      state.data = rows.map((r) => ({ ...r, digits: r.digits || String(r.num).padStart(DIGITS, '0').split('').map(Number) })).sort((a, b) => a.draw - b.draw);
-      renderAll();
-    }
+    state.data = rows;
+    bindEvents();
+    if (state.data.length) renderAll();
   }
 
   document.addEventListener('DOMContentLoaded', boot);

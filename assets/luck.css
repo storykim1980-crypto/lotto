@@ -1,0 +1,319 @@
+/* =========================================================
+   宝くじ開運吉日カレンダー・カウントダウン・購入メモ・Xシェア スタイル
+   Refined Deep Navy (#07172b) & Burnished Gold (#d9a01c)
+   ========================================================= */
+
+/* Top Utility Bar with Countdown & Luck Indicator */
+.top-utility-bar {
+  background: linear-gradient(90deg, rgba(7, 23, 43, 0.96) 0%, rgba(13, 35, 66, 0.92) 50%, rgba(7, 23, 43, 0.96) 100%);
+  border-bottom: 1px solid rgba(242, 192, 65, 0.22);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  padding: 6px 0;
+  position: relative;
+  z-index: 25;
+}
+.top-utility-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.utility-left, .utility-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.luck-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgba(217, 160, 28, 0.18);
+  border: 1px solid rgba(242, 192, 65, 0.38);
+  color: var(--gold-bright);
+  font-weight: 800;
+  font-size: 11px;
+}
+.luck-badge-pill.hot {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(217, 160, 28, 0.25));
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fef08a;
+  animation: luckPulse 2s infinite ease-in-out;
+}
+@keyframes luckPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 192, 65, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(242, 192, 65, 0); }
+}
+.countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.countdown-pill b {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.utility-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+  text-decoration: none;
+}
+.utility-btn:hover {
+  background: rgba(242, 192, 65, 0.20);
+  border-color: rgba(242, 192, 65, 0.45);
+  color: #ffffff;
+  text-decoration: none;
+}
+.utility-btn.gold {
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  border-color: var(--gold-line);
+  color: #3a2300;
+  font-weight: 800;
+}
+
+/* Modal Overlay & Card (Auspicious Calendar & Purchased Memo) */
+.luck-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(4, 12, 24, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease);
+}
+.luck-modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.luck-modal-card {
+  width: min(640px, 100%);
+  max-height: min(88vh, 780px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(165deg, var(--navy-2) 0%, var(--navy) 100%);
+  border: 1px solid rgba(242, 192, 65, 0.40);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(4, 12, 24, 0.60);
+  color: #ffffff;
+  overflow: hidden;
+  transform: translateY(12px) scale(0.98);
+  transition: transform 0.22s var(--ease);
+}
+.luck-modal-overlay.open .luck-modal-card {
+  transform: translateY(0) scale(1);
+}
+.luck-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+}
+.luck-modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.luck-modal-close {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 18px;
+  transition: background var(--dur) var(--ease);
+}
+.luck-modal-close:hover {
+  background: rgba(239, 68, 68, 0.28);
+  color: #ffffff;
+}
+.luck-modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Calendar Day Grid */
+.calendar-month-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.calendar-month-header b {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.calendar-nav-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+}
+.luck-list-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.luck-day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background var(--dur) var(--ease);
+}
+.luck-day-row.today {
+  background: rgba(217, 160, 28, 0.16);
+  border-color: rgba(242, 192, 65, 0.5);
+}
+.luck-day-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 110px;
+}
+.luck-day-date b {
+  font-size: 14px;
+  color: #ffffff;
+}
+.luck-day-date span {
+  font-size: 11px;
+  color: #94a3b8;
+}
+.luck-tags-wrap {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.luck-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.luck-tag.tensha { background: rgba(239, 68, 68, 0.28); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+.luck-tag.ichiryu { background: rgba(242, 192, 65, 0.22); color: var(--gold-bright); border: 1px solid rgba(242, 192, 65, 0.4); }
+.luck-tag.taian { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+.luck-tag.tora { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+.luck-tag.mi { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+.luck-lottery-pill {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Twitter / X Share Button */
+.btn-x-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+}
+.btn-x-share:hover {
+  background: #1d1d1d;
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  text-decoration: none;
+}
+.btn-x-share svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+/* Purchased Notes / Memo UI */
+.memo-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.memo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.memo-del-btn {
+  background: transparent;
+  border: 0;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+}
+.memo-del-btn:hover { color: #f87171; }
+.memo-win-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(217, 160, 28, 0.22), rgba(16, 185, 129, 0.20));
+  border: 1px solid rgba(242, 192, 65, 0.45);
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .top-utility-inner { flex-direction: column; align-items: stretch; gap: 6px; }
+  .utility-left, .utility-right { justify-content: space-between; width: 100%; }
+  .luck-modal-card { width: 100%; border-radius: 16px; }
+  .luck-day-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
