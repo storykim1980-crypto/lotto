@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>ナンバーズ3分析ナビ | 無料ナンバーズ3統計・桁別分析・数字生成 | ミニロト分析ナビ</title>
+  <title>ナンバーズ3分析ナビ | 過去全回当選番号・桁別出現ヒートマップ・無料統計検証</title>
   <meta name="description" content="ナンバーズ3（000〜999）の第1回（1994年10月）〜最新回までの全回抽選結果・桁別出現統計・ストレート/ボックス/セット/ミニ確率診断・条件付き数字生成・当せん確認を無料で提供する非公式の統計分析ツール。" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
   <link rel="canonical" href="https://miniloto-navi.com/numbers3.html" />
@@ -26,68 +26,119 @@
   <link rel="alternate" hreflang="ja" href="https://miniloto-navi.com/numbers3.html" />
   <link rel="alternate" hreflang="x-default" href="https://miniloto-navi.com/numbers3.html" />
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebApplication",
-        "name": "ナンバーズ3分析ナビ",
-        "url": "https://miniloto-navi.com/numbers3.html",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "browserRequirements": "Requires JavaScript",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "JPY"
-        },
-        "description": "ナンバーズ3（000〜999）の第1回（1994年10月）〜最新回までの全回抽選結果・桁別出現統計・ストレート/ボックス/セット/ミニ確率診断・条件付き数字生成・当せん確認を無料で提供する非公式の統計分析ツール。",
-        "inLanguage": "ja",
-        "publisher": {
-          "@type": "Organization",
-          "name": "ミニロト分析ナビ運営事務局",
-          "url": "https://miniloto-navi.com/"
-        }
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Dataset",
+      "name": "ナンバーズ3 過去全回 抽せん結果・タイプ別配当金完全データセット",
+      "description": "1994年10月（第1回）から最新回までの全ナンバーズ3抽せん結果（当せん番号3桁・ストレート/ボックス/セット/ミニ配当金および口数）のオープンデータセット。",
+      "url": "https://miniloto-navi.com/numbers3.html",
+      "keywords": [
+        "ナンバーズ3",
+        "NUMBERS3",
+        "宝くじ",
+        "当選番号",
+        "桁別",
+        "データセット",
+        "CSV",
+        "JSON"
+      ],
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": {
+        "@type": "Organization",
+        "name": "ミニロト分析ナビ運営事務局",
+        "url": "https://miniloto-navi.com/"
       },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "ナンバーズ3のデータは第1回から最新回まで収録されていますか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "はい。1994年10月7日の第1回抽選から最新回まで、全回分の当せん番号と各申込タイプ（ストレート・ボックス・セット・ミニ）の当せん口数・当せん金額を収録しています。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "最新の抽選結果はいつ自動更新されますか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "ナンバーズ3の抽選日である毎週月曜〜金曜の夜以降に、自動更新処理で最新回の結果が反映されます。実際の購入や換金前には必ずみずほ銀行・宝くじ公式サイトの公式発表をご確認ください。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "ストレート・ボックス・セット・ミニの違いと理論確率は？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "1口200円で、ストレートは3桁の数字と並び順が完全一致（理論確率1/1,000）、ボックスは順不同一致（シングルなら6/1,000、ダブルなら3/1,000）、セットはストレートとボックスを半分ずつ同時申込、ミニは下2桁の数字と並び順が一致（1/100）で当せんとなります。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "桁別ヒートマップや数字生成を使うと当せん確率は上がりますか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "いいえ。ナンバーズ3の抽選は毎回独立した無作為試行であり、過去の出現偏りが次回の確率を変えることはありません。当ツールは当せんを保証せず、全回実測データの可視化と条件整理による納得感のある数字選びを支援する目的で公開しています。"
-            }
-          }
-        ]
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://miniloto-navi.com/data/numbers3.json"
+        },
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "text/csv",
+          "contentUrl": "https://miniloto-navi.com/data/numbers3.csv"
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "name": "ナンバーズ3分析ナビ",
+      "url": "https://miniloto-navi.com/numbers3.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "description": "ナンバーズ3（000〜999）の第1回（1994年10月）〜最新回までの全回抽選結果・桁別出現統計・ストレート/ボックス/セット/ミニ確率診断・条件付き数字生成・当せん確認を無料で提供する非公式の統計分析ツール。",
+      "inLanguage": "ja",
+      "publisher": {
+        "@type": "Organization",
+        "name": "ミニロト分析ナビ運営事務局",
+        "url": "https://miniloto-navi.com/"
       }
-    ]
-  }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "ナンバーズ3のデータは第1回から最新回まで収録されていますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。1994年10月7日の第1回抽選から最新回まで、全回分の当せん番号と各申込タイプ（ストレート・ボックス・セット・ミニ）の当せん口数・当せん金額を収録しています。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "最新の抽選結果はいつ自動更新されますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ナンバーズ3の抽選日である毎週月曜〜金曜の夜以降に、自動更新処理で最新回の結果が反映されます。実際の購入や換金前には必ずみずほ銀行・宝くじ公式サイトの公式発表をご確認ください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ストレート・ボックス・セット・ミニの違いと理論確率は？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1口200円で、ストレートは3桁の数字と並び順が完全一致（理論確率1/1,000）、ボックスは順不同一致（シングルなら6/1,000、ダブルなら3/1,000）、セットはストレートとボックスを半分ずつ同時申込、ミニは下2桁の数字と並び順が一致（1/100）で当せんとなります。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "桁別ヒートマップや数字生成を使うと当せん確率は上がりますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "いいえ。ナンバーズ3の抽選は毎回独立した無作為試行であり、過去の出現偏りが次回の確率を変えることはありません。当ツールは当せんを保証せず、全回実測データの可視化と条件整理による納得感のある数字選びを支援する目的で公開しています。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ホーム",
+          "item": "https://miniloto-navi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ナンバーズ3分析ナビ",
+          "item": "https://miniloto-navi.com/numbers3.html"
+        }
+      ]
+    }
+  ]
+}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -193,6 +244,40 @@
     <div class="card">
       <h2>直近10回 抽せん結果サマリー</h2>
       <div class="table-wrap"><table id="recentTable"></table></div>
+    </div>
+    <div class="card faq-section reveal" style="margin-top:16px">
+      <h2>ナンバーズ3 よくある質問（FAQ）</h2>
+      <p class="screen-help">ナンバーズ3のデータ収録範囲・更新タイミング・申込タイプ（ストレート/ボックス/セット/ミニ）に関する質問と回答です。</p>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>ナンバーズ3のデータは第1回から最新回まで収録されていますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">はい。1994年10月7日の第1回抽選から最新回まで、全7,100回以上の抽せん結果・ストレート/ボックス/セット/ミニの各申込タイプ別当せん口数・当せん金額を完全収録しています。</div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>最新の抽選結果はいつ反映されますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">ナンバーズ3の抽選日である毎週月曜〜金曜の夜（20時頃以降）に、自動更新処理で最新回の結果が即時反映されます。</div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>シングル・ダブルの出現比率は理論値と一致しますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">はい。過去7,100回以上の全回実測データにおいて、シングル出現率約72%、ダブル出現率約27%、トリプル約1%と理論確率に極めて高い精度で収束しています。</div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>数字生成ツールで当せん確率は上がりますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">いいえ。ナンバーズ3の抽選は毎回独立した無作為試行であり、過去の出現偏りが次回の確率を変えることはありません。全回実測データの可視化と条件整理による納得感のある数字選びを支援する目的で公開しています。</div>
+        </details>
+      </div>
     </div>
   </section>
 

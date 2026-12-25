@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>ロト6分析ナビ | 無料ロト6全回統計・キャリーオーバー速報・数字生成 | ミニロト分析ナビ</title>
+  <title>ロト6分析ナビ | 過去全回当選番号・無料統計検証・キャリーオーバー速報</title>
   <meta name="description" content="ロト6（1〜43から6個）の第1回（2000年10月）〜最新回までの全回抽選結果・キャリーオーバー速報・出現統計・相性・条件付き数字生成・当せん確認を無料で提供する非公式の統計分析ツール。" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
   <link rel="canonical" href="https://miniloto-navi.com/loto6.html" />
@@ -32,6 +32,31 @@
 {
   "@context": "https://schema.org",
   "@graph": [
+    {
+      "@type": "Dataset",
+      "name": "ロト6 過去全回 抽せん結果・当せん金・キャリーオーバー完全データセット",
+      "description": "2000年10月（第1回）から最新回までの全ロト6抽せん結果（本数字6個・ボーナス数字1個・各等級当せん金・当せん口数・キャリーオーバー金額）のオープンデータセット。",
+      "url": "https://miniloto-navi.com/loto6.html",
+      "keywords": ["ロト6", "LOTO6", "宝くじ", "当選番号", "キャリーオーバー", "データセット", "CSV", "JSON"],
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": {
+        "@type": "Organization",
+        "name": "ミニロト分析ナビ運営事務局",
+        "url": "https://miniloto-navi.com/"
+      },
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://miniloto-navi.com/data/loto6.json"
+        },
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "text/csv",
+          "contentUrl": "https://miniloto-navi.com/data/loto6.csv"
+        }
+      ]
+    },
     {
       "@type": "WebApplication",
       "name": "ロト6分析ナビ",
@@ -210,6 +235,40 @@
     <div class="card">
       <h2>直近10回 抽せん結果サマリー</h2>
       <div class="table-wrap"><table id="recentTable"></table></div>
+    </div>
+    <div class="card faq-section reveal" style="margin-top:16px">
+      <h2>ロト6 よくある質問（FAQ）</h2>
+      <p class="screen-help">ロト6のデータ収録範囲・更新タイミング・キャリーオーバーの仕組みに関する質問と回答です。</p>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>ロト6のデータは第1回からすべて収録されていますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">はい。2000年10月5日の第1回抽選から最新回まで、全回分の本数字・ボーナス数字・各等級賞金・当せん口数およびキャリーオーバー金額を完全収録しています。</div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>キャリーオーバー発生時は何が変わりますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">1等の当せん者がいない場合、その賞金が次回1等に繰り越されます。通常は最高2億円ですが、キャリーオーバー発生時は最高6億円まで賞金が跳ね上がります。</div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>最新の抽選結果はいつ反映されますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">ロト6抽せん日である毎週月曜日・木曜日の夜（20時頃以降）に、自動更新処理によって最新結果と最新キャリーオーバー額が反映されます。</div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>数字生成ツールで当せん確率は上がりますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">いいえ。ロト6の抽選は毎回完全に独立した無作為抽出です。過去の出現偏りが将来の確率を変えることはありません。当ツールは当せんを保証せず、納得のいく数字選びを整理するための統計支援ツールです。</div>
+        </details>
+      </div>
     </div>
   </section>
 

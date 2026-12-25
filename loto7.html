@@ -33,6 +33,31 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "Dataset",
+      "name": "ロト7 過去全回 抽せん結果・当せん金・キャリーオーバー完全データセット",
+      "description": "2013年4月（第1回）から最新回までの全ロト7抽せん結果（本数字7個・ボーナス数字2個・各等級当せん金・当せん口数・キャリーオーバー金額）のオープンデータセット。",
+      "url": "https://miniloto-navi.com/loto7.html",
+      "keywords": ["ロト7", "LOTO7", "宝くじ", "当選番号", "キャリーオーバー", "データセット", "CSV", "JSON"],
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": {
+        "@type": "Organization",
+        "name": "ミニロト分析ナビ運営事務局",
+        "url": "https://miniloto-navi.com/"
+      },
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://miniloto-navi.com/data/loto7.json"
+        },
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "text/csv",
+          "contentUrl": "https://miniloto-navi.com/data/loto7.csv"
+        }
+      ]
+    },
+    {
       "@type": "WebApplication",
       "name": "ロト7分析ナビ",
       "url": "https://miniloto-navi.com/loto7.html",
@@ -210,6 +235,40 @@
     <div class="card">
       <h2>直近10回 抽せん結果サマリー</h2>
       <div class="table-wrap"><table id="recentTable"></table></div>
+    </div>
+    <div class="card faq-section reveal" style="margin-top:16px">
+      <h2>ロト7 よくある質問（FAQ）</h2>
+      <p class="screen-help">ロト7のデータ収録範囲・更新タイミング・最高10億円キャリーオーバーに関する質問と回答です。</p>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>ロト7のデータは第1回からすべて収録されていますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">はい。2013年4月5日の第1回抽選から最新回まで、全回分の本数字7個・ボーナス数字2個・各等級賞金およびキャリーオーバー金額を完全収録しています。</div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>ロト7の最高賞金額とキャリーオーバー上限は？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">通常時の1等最高賞金は6億円ですが、キャリーオーバー発生時は日本宝くじ史上最高クラスとなる最高10億円まで賞金が跳ね上がります。</div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>最新の抽選結果はいつ反映されますか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">ロト7抽せん日である毎週金曜日の夜（20時頃以降）に、自動更新処理によって最新結果とキャリーオーバー金額が反映されます。</div>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q-wrap"><span class="faq-q-badge">Q</span><b>統計分析や数字生成はどのような仕組みですか？</b></span>
+            <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="faq-answer">過去全回の出現頻度・出目相性・連番率・10分割ゾーン分布などの実測値に基づき、条件を指定して組み合わせを絞り込めます。無作為抽選のため当せんを保証するものではありません。</div>
+        </details>
+      </div>
     </div>
   </section>
 
