@@ -66,11 +66,14 @@
     if (token === MASTER_HASH) {
       state.authenticated = true;
       $('authOverlay').style.display = 'none';
-      await loadAllData();
-      initUI();
+      try {
+        await loadAllData();
+      } catch (e) {
+        console.warn('Data load warning:', e);
+      }
     } else {
       $('authOverlay').style.display = 'flex';
-      $('authPassword').focus();
+      setTimeout(() => $('authPassword')?.focus(), 100);
     }
   }
 
@@ -84,13 +87,16 @@
     }
     const hash = await sha256(pwd);
     if (pwd === MASTER_PASSWORD || hash === MASTER_HASH) {
-      sessionStorage.setItem(SESSION_KEY, hash);
+      sessionStorage.setItem(SESSION_KEY, MASTER_HASH);
       state.authenticated = true;
       err.style.display = 'none';
       $('authOverlay').style.display = 'none';
       addAudit('管理者ログイン', 'セッション開始 (IP: Client Browser)');
-      await loadAllData();
-      initUI();
+      try {
+        await loadAllData();
+      } catch (e) {
+        console.warn('Data load warning:', e);
+      }
     } else {
       err.textContent = 'パスワードが正しくありません。';
       err.style.display = 'block';
@@ -160,56 +166,64 @@
     const total = state.datasets.miniloto.length + state.datasets.loto6.length +
                   state.datasets.loto7.length + state.datasets.numbers3.length +
                   state.datasets.numbers4.length;
-    
-    $('statTotalDraws').textContent = total.toLocaleString() + ' 回';
-    $('statMiniDraw').textContent = '第' + (state.datasets.miniloto[0]?.draw || '-') + '回';
-    $('statLoto6Draw').textContent = '第' + (state.datasets.loto6[0]?.draw || '-') + '回';
-    $('statLoto7Draw').textContent = '第' + (state.datasets.loto7[0]?.draw || '-') + '回';
-    $('statN3Draw').textContent = '第' + (state.datasets.numbers3[0]?.draw || '-') + '回';
-    $('statN4Draw').textContent = '第' + (state.datasets.numbers4[0]?.draw || '-') + '回';
+
+    const latestMini = state.datasets.miniloto[state.datasets.miniloto.length - 1];
+    const latestL6 = state.datasets.loto6[state.datasets.loto6.length - 1];
+    const latestL7 = state.datasets.loto7[state.datasets.loto7.length - 1];
+    const latestN3 = state.datasets.numbers3[state.datasets.numbers3.length - 1];
+    const latestN4 = state.datasets.numbers4[state.datasets.numbers4.length - 1];
+
+    if ($('statTotalDraws')) $('statTotalDraws').textContent = total.toLocaleString() + ' 回';
+    if ($('statMiniDraw')) $('statMiniDraw').textContent = '第' + (latestMini?.draw || '-') + '回';
+    if ($('statLoto6Draw')) $('statLoto6Draw').textContent = '第' + (latestL6?.draw || '-') + '回';
+    if ($('statLoto7Draw')) $('statLoto7Draw').textContent = '第' + (latestL7?.draw || '-') + '回';
+    if ($('statN3Draw')) $('statN3Draw').textContent = '第' + (latestN3?.draw || '-') + '回';
+    if ($('statN4Draw')) $('statN4Draw').textContent = '第' + (latestN4?.draw || '-') + '回';
 
     const lastUp = state.meta.miniloto?.updatedAt ? new Date(state.meta.miniloto.updatedAt).toLocaleString('ja-JP') : '2026/12/25 17:01';
-    $('statLastSync').textContent = lastUp;
+    if ($('statLastSync')) $('statLastSync').textContent = lastUp;
 
     // Overview Table
     const tbody = $('overviewTableBody');
-    tbody.innerHTML = `
-      <tr>
-        <td><b>ミニロト (MINILOTO)</b></td>
-        <td>1〜31 (5個) + BO1個</td>
-        <td><b>${state.datasets.miniloto.length.toLocaleString()} 回</b></td>
-        <td>第${state.datasets.miniloto[0]?.draw}回 (${state.datasets.miniloto[0]?.date})</td>
-        <td><span class="badge badge-green">完全収録・正常</span></td>
-      </tr>
-      <tr>
-        <td><b>ロト6 (LOTO 6)</b></td>
-        <td>1〜43 (6個) + BO1個</td>
-        <td><b>${state.datasets.loto6.length.toLocaleString()} 回</b></td>
-        <td>第${state.datasets.loto6[0]?.draw}回 (${state.datasets.loto6[0]?.date})</td>
-        <td><span class="badge badge-green">完全収録・正常</span></td>
-      </tr>
-      <tr>
-        <td><b>ロト7 (LOTO 7)</b></td>
-        <td>1〜37 (7個) + BO2個</td>
-        <td><b>${state.datasets.loto7.length.toLocaleString()} 回</b></td>
-        <td>第${state.datasets.loto7[0]?.draw}回 (${state.datasets.loto7[0]?.date})</td>
-        <td><span class="badge badge-green">完全収録・正常</span></td>
-      </tr>
-      <tr>
-        <td><b>ナンバーズ3 (NUMBERS 3)</b></td>
-        <td>000〜999 (3桁)</td>
-        <td><b>${state.datasets.numbers3.length.toLocaleString()} 回</b></td>
-        <td>第${state.datasets.numbers3[0]?.draw}回 (${state.datasets.numbers3[0]?.date})</td>
-        <td><span class="badge badge-green">完全収録・正常</span></td>
-      </tr>
-      <tr>
-        <td><b>ナンバーズ4 (NUMBERS 4)</b></td>
-        <td>0000〜9999 (4桁)</td>
-        <td><b>${state.datasets.numbers4.length.toLocaleString()} 回</b></td>
-        <td>第${state.datasets.numbers4[0]?.draw}回 (${state.datasets.numbers4[0]?.date})</td>
-        <td><span class="badge badge-green">完全収録・正常</span></td>
-      </tr>
-    `;
+    if (tbody) {
+      tbody.innerHTML = `
+        <tr>
+          <td><b>ミニロト (MINILOTO)</b></td>
+          <td>1〜31 (5個) + BO1個</td>
+          <td><b>${state.datasets.miniloto.length.toLocaleString()} 回</b></td>
+          <td>第${latestMini?.draw || '-'}回 (${latestMini?.date || '-'})</td>
+          <td><span class="badge badge-green">完全収録・正常</span></td>
+        </tr>
+        <tr>
+          <td><b>ロト6 (LOTO 6)</b></td>
+          <td>1〜43 (6個) + BO1個</td>
+          <td><b>${state.datasets.loto6.length.toLocaleString()} 回</b></td>
+          <td>第${latestL6?.draw || '-'}回 (${latestL6?.date || '-'})</td>
+          <td><span class="badge badge-green">完全収録・正常</span></td>
+        </tr>
+        <tr>
+          <td><b>ロト7 (LOTO 7)</b></td>
+          <td>1〜37 (7個) + BO2個</td>
+          <td><b>${state.datasets.loto7.length.toLocaleString()} 回</b></td>
+          <td>第${latestL7?.draw || '-'}回 (${latestL7?.date || '-'})</td>
+          <td><span class="badge badge-green">完全収録・正常</span></td>
+        </tr>
+        <tr>
+          <td><b>ナンバーズ3 (NUMBERS 3)</b></td>
+          <td>000〜999 (3桁)</td>
+          <td><b>${state.datasets.numbers3.length.toLocaleString()} 回</b></td>
+          <td>第${latestN3?.draw || '-'}回 (${latestN3?.date || '-'})</td>
+          <td><span class="badge badge-green">完全収録・正常</span></td>
+        </tr>
+        <tr>
+          <td><b>ナンバーズ4 (NUMBERS 4)</b></td>
+          <td>0000〜9999 (4桁)</td>
+          <td><b>${state.datasets.numbers4.length.toLocaleString()} 回</b></td>
+          <td>第${latestN4?.draw || '-'}回 (${latestN4?.date || '-'})</td>
+          <td><span class="badge badge-green">完全収録・正常</span></td>
+        </tr>
+      `;
+    }
   }
 
   // 2. Data Management
@@ -230,7 +244,7 @@
       });
     }
 
-    const rows = filtered.slice(0, limit);
+    const rows = filtered.slice().reverse().slice(0, limit);
     const thead = $('managerTableHead');
     const tbody = $('managerTableBody');
 
@@ -570,12 +584,12 @@
 
   // 11. System Health
   function renderSystemHealth() {
-    $('healthPagesStatus').textContent = 'Cloudflare Pages (Active)';
-    $('healthHostingCost').textContent = '¥0 / 月 (完全無料枠内運用)';
-    $('healthTotalDraws').textContent = (state.datasets.miniloto.length + state.datasets.loto6.length +
+    if ($('healthPagesStatus')) $('healthPagesStatus').textContent = 'Cloudflare Pages (Active)';
+    if ($('healthHostingCost')) $('healthHostingCost').textContent = '¥0 / 月 (完全無料枠内運用)';
+    if ($('healthTotalDraws')) $('healthTotalDraws').textContent = (state.datasets.miniloto.length + state.datasets.loto6.length +
                                          state.datasets.loto7.length + state.datasets.numbers3.length +
                                          state.datasets.numbers4.length).toLocaleString() + ' 回';
-    $('healthAssetStatus').textContent = '静的 Vanilla JS / CSS (ゼロ外部依存)';
+    if ($('healthAssetStatus')) $('healthAssetStatus').textContent = '静的 Vanilla JS / CSS (ゼロ外部依存)';
   }
 
   // Bind Events
@@ -617,6 +631,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     $('authLoginBtn').addEventListener('click', login);
     $('authPassword').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    initUI();
     checkAuth();
   });
 })();
