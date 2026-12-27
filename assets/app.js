@@ -1,6 +1,4 @@
 'use strict';
-/* Google AdSense 表示スイッチ（承認後に true に変更し、index.html の data-ad-slot を実IDへ差し替え） */
-const FEATURE_ADS = false;
 
 let DEFAULT_DATA = [];
 const DATA_URL = './data/results.json';
@@ -154,6 +152,80 @@ function dataFreshnessHTML(r){
 }
 
 function renderAll(){state.stats=computeStats(state.data); renderSummary(); renderDataQuality(); renderDataTable(); renderStats(); renderAdvanced(); renderExpert(); renderMethodLab(); renderPredictAux(); renderCoverageDefault(); renderCheckOptions(); renderPrintList();}
+function renderDrawRoundBar(){
+  const bar=$('drawRoundBar'); if(!bar||!state.data.length) return;
+  const recent=state.data.slice(-6).reverse();
+  bar.innerHTML=`<span class="draw-round-label">抽せん回</span>${recent.map((r,i)=>`<button type="button" class="draw-round-pill ${i===0?'active':''}" data-draw="${r.draw}">第${r.draw}回${i===0?' (最新)':''}</button>`).join('')}<button type="button" class="draw-round-pill view-all" data-goto="data">全回データ一覧 ➔</button>`;
+  bar.querySelectorAll('.draw-round-pill[data-draw]').forEach(btn=>{
+    btn.addEventListener('click',()=>{ renderCockpitDraw(Number(btn.dataset.draw)); });
+  });
+}
+
+function renderCockpitDraw(drawNum){
+  const d=state.data; if(!d.length) return;
+  const target=d.find(x=>x.draw===drawNum)||d[d.length-1];
+  const isLatest=(target.draw===d[d.length-1].draw);
+  document.querySelectorAll('#drawRoundBar .draw-round-pill[data-draw]').forEach(btn=>{
+    btn.classList.toggle('active', Number(btn.dataset.draw)===target.draw);
+  });
+  const odd=oddCount(target.nums);
+  const ev=5-odd;
+  const sm=sum(target.nums);
+  const ac=(typeof computeAC==='function')?computeAC(target.nums):'-';
+  $('latestBox').innerHTML=`
+    <div class="cockpit-draw-header">
+      <div class="cockpit-draw-title">
+        <span class="pill ${isLatest?'hot':''}">${isLatest?'最新回 確定':'過去回 参照'}</span>
+        <b class="cockpit-draw-num">第${target.draw}回</b>
+        <span class="muted small">${target.date} 抽せん</span>
+      </div>
+      <div class="cockpit-telemetry-tags">
+        <span class="telemetry-tag">奇偶 <b>${odd}:${ev}</b></span>
+        <span class="telemetry-tag">合計 <b>${sm}</b></span>
+        <span class="telemetry-tag">AC値 <b>${ac}</b></span>
+      </div>
+    </div>
+    <div class="cockpit-balls-stage">
+      ${fmt(target.nums,target.bonus)}
+    </div>
+    <div class="cockpit-prize-wrap">
+      ${prizeHTML(target)}
+    </div>
+    ${isLatest?dataFreshnessHTML(target):''}
+  `;
+}
+
+function initBoatInfoTabs(){
+  const tabs=document.querySelectorAll('.boat-info-tabs .info-tab');
+  tabs.forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const filter=tab.dataset.filter;
+      document.querySelectorAll('#boatInfoList .boat-info-row').forEach(row=>{
+        if(filter==='all'||row.dataset.category===filter){ row.style.display='flex'; }
+        else { row.style.display='none'; }
+      });
+    });
+  });
+  document.getElementById('openLuckCalendarTileBtn')?.addEventListener('click',()=>{
+    if(typeof window.openLuckModal==='function') window.openLuckModal();
+    else document.getElementById('openLuckModalBtn')?.click();
+  });
+}
+
+function initBoatSchedule(){
+  const now=new Date();
+  const utc=now.getTime()+now.getTimezoneOffset()*60000;
+  const jst=new Date(utc+9*3600000);
+  const day=jst.getDay();
+  document.querySelectorAll('.weekly-schedule-grid .schedule-day-col').forEach(col=>{
+    col.classList.toggle('active-today', Number(col.dataset.day)===day);
+  });
+  const days=['日','月','火','水','木','金','土'];
+  if(document.getElementById('scheduleTodayBadge')) document.getElementById('scheduleTodayBadge').textContent=`${jst.getMonth()+1}/${jst.getDate()}(${days[day]}) 稼働中`;
+}
+
 function renderSummary(){
   const s=state.stats, d=state.data, latest=d[d.length-1]; if(!latest) return;
   if($('dataStatusMini')) $('dataStatusMini').innerHTML=`最新 第${latest.draw}回 · ${latest.date}`;
@@ -165,9 +237,10 @@ function renderSummary(){
     statCard('最新1等賞金', latest.prizes?yen(prizeOf(latest,1)):'-', latest.winners?`${winnersOf(latest,1).toLocaleString('ja-JP')}口当選`:'賞金データなし'),
     statCard('理論1等確率', '1 / 169,911', '全組合せ169,911 · 1口200円'),
   ].join('');
-  $('latestBox').innerHTML=`<div class="big">${`第${latest.draw}回`}</div><div style="height:10px"></div>${fmt(latest.nums,latest.bonus)}<p class="muted small">${latest.date} · ${`合計 ${sum(latest.nums)}, 奇偶 ${oddCount(latest.nums)}:${5-oddCount(latest.nums)}`}</p>${prizeHTML(latest)}${dataFreshnessHTML(latest)}`;
+  renderDrawRoundBar();
+  renderCockpitDraw(latest.draw);
   renderRecentTable(); renderChart('mainFreqChart', Array.from({length:31},(_,i)=>i+1), s.main.slice(1));
-  renderTopLists(); renderQuickInsights(); renderWeeklyTop();
+  renderTopLists(); renderQuickInsights(); renderWeeklyTop(); initBoatInfoTabs(); initBoatSchedule();
 }
 function statCard(k,v,sub){return `<div class="card stat-card"><div class="label">${k}</div><div class="value">${v}</div><div class="sub">${sub}</div></div>`}
 function renderRecentTable(){
@@ -676,11 +749,11 @@ function bindEvents(){
 }
 async function boot(){
   state.data=loadData(); state.picks=loadPicks();
-  if(FEATURE_ADS) document.body.classList.remove('no-ads'); else document.body.classList.add('no-ads');
+  document.body.classList.add('no-ads');
   bindEvents();
   if(state.data.length){ renderAll(); initManualNext(); }
   await refreshRemoteData();
-  try{if(typeof FEATURE_ADS!=='undefined' && FEATURE_ADS){document.querySelectorAll('ins.adsbygoogle').forEach(function(){(window.adsbygoogle=window.adsbygoogle||[]).push({});});}}catch(e){}
+  
 }
 document.addEventListener('DOMContentLoaded', boot);
 

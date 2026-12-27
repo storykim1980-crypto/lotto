@@ -202,6 +202,71 @@
     }).join('');
   }
 
+  function renderDrawRoundBar() {
+    const bar = $('drawRoundBar');
+    if (!bar || !state.data.length) return;
+    const recent = state.data.slice(-6).reverse();
+    bar.innerHTML = `
+      <span class="draw-round-label">抽せん回</span>
+      ${recent.map((r, i) => `
+        <button type="button" class="draw-round-pill ${i === 0 ? 'active' : ''}" data-draw="${r.draw}">
+          第${r.draw}回${i === 0 ? ' (最新)' : ''}
+        </button>
+      `).join('')}
+      <button type="button" class="draw-round-pill view-all" data-goto="data">過去全回データ ➔</button>
+    `;
+    bar.querySelectorAll('.draw-round-pill[data-draw]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        renderCockpitDraw(Number(btn.dataset.draw));
+      });
+    });
+  }
+
+  function renderCockpitDraw(drawNum) {
+    const target = state.data.find(x => x.draw === drawNum) || state.data[state.data.length - 1];
+    const isLatest = (target.draw === state.data[state.data.length - 1].draw);
+    document.querySelectorAll('#drawRoundBar .draw-round-pill[data-draw]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.draw) === target.draw);
+    });
+
+    const lb = $('latestBox');
+    if (!lb) return;
+
+    const maxRank = IS_LOTO7 ? 6 : 5;
+    let prizePills = '';
+    for (let r = 1; r <= maxRank; r++) {
+      const pz = target.prizes[`rank${r}`];
+      const wn = target.winners[`rank${r}`];
+      const isTop = (r === 1 && wn > 0);
+      prizePills += `
+        <div class="loto-prize-card ${isTop ? 'top-hit' : ''}">
+          <b>${r}等</b>
+          <span class="yen">${yen(pz)}</span>
+          <span class="units">${wn.toLocaleString('ja-JP')}口</span>
+        </div>
+      `;
+    }
+
+    lb.innerHTML = `
+      <div class="cockpit-draw-header">
+        <div class="cockpit-draw-title">
+          <span class="pill ${isLatest ? 'hot' : ''}">${isLatest ? '最新回 確定' : '過去回 参照'}</span>
+          <b class="cockpit-draw-num">第${target.draw}回</b>
+          <span class="muted small">${target.date} 抽せん</span>
+        </div>
+        <div class="cockpit-telemetry-tags">
+          <span class="telemetry-tag">本数字合計: <b>${sumArr(target.nums)}</b></span>
+          <span class="telemetry-tag">奇偶比: <b>${countOdd(target.nums)}:${BALL_COUNT - countOdd(target.nums)}</b></span>
+          ${target.carryover > 0 ? `<span class="telemetry-tag" style="background:#fee2e2;color:#991b1b;border-color:#fca5a5">CO: <b>${manYen(target.carryover)}</b></span>` : ''}
+        </div>
+      </div>
+      <div class="cockpit-balls-stage">
+        ${ballsHTML(target.nums, target.bonus)}
+      </div>
+      <div class="loto-prize-grid">${prizePills}</div>
+    `;
+  }
+
   // 1. Dashboard Render
   function renderDashboard() {
     if (!state.data.length) return;
@@ -226,36 +291,8 @@
       }
     }
 
-    // Latest Box
-    const lb = $('latestBox');
-    if (lb) {
-      const maxRank = IS_LOTO7 ? 6 : 5;
-      let prizePills = '';
-      for (let r = 1; r <= maxRank; r++) {
-        const pz = latest.prizes[`rank${r}`];
-        const wn = latest.winners[`rank${r}`];
-        const isTop = (r === 1 && wn > 0);
-        prizePills += `
-          <div class="loto-prize-card ${isTop ? 'top-hit' : ''}">
-            <b>${r}等</b>
-            <span class="yen">${yen(pz)}</span>
-            <span class="units">${wn.toLocaleString('ja-JP')}口</span>
-          </div>
-        `;
-      }
-
-      lb.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-          <div>
-            <span class="pill" style="font-size:11px;font-weight:900">第${latest.draw}回</span>
-            <span class="muted" style="font-size:13px;margin-left:8px">${latest.date} 抽せん</span>
-          </div>
-          <div class="muted small">本数字合計: <b class="mono" style="color:var(--navy)">${sumArr(latest.nums)}</b> / 奇偶比: <b class="mono" style="color:var(--navy)">${countOdd(latest.nums)}:${BALL_COUNT - countOdd(latest.nums)}</b></div>
-        </div>
-        ${ballsHTML(latest.nums, latest.bonus)}
-        <div class="loto-prize-grid">${prizePills}</div>
-      `;
-    }
+    renderDrawRoundBar();
+    renderCockpitDraw(latest.draw);
 
     // Dashboard Metrics
     const mc = $('dashboardMetrics');
@@ -705,7 +742,7 @@
           </div>
           <div class="gen-loto-tools">
             <button type="button" class="btn ghost copy-btn" data-nums="${str}">コピー</button>
-            <button type="button" class="btn ghost memo-btn" data-nums="${str}">メモ保存</button>
+            
             <button type="button" class="btn ghost share-btn" data-nums="${str}">X共有</button>
             <button type="button" class="btn gold add-print-btn" data-nums="${str}">印刷へ追加</button>
           </div>
@@ -716,16 +753,6 @@
     container.querySelectorAll('.copy-btn').forEach(b => {
       b.addEventListener('click', () => {
         navigator.clipboard.writeText(b.dataset.nums).then(() => toast(`コピーしました: ${b.dataset.nums}`));
-      });
-    });
-
-    container.querySelectorAll('.memo-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        const list = JSON.parse(localStorage.getItem('miniloto_purchased_memo_v1') || '[]');
-        const today = new Date().toISOString().split('T')[0];
-        list.unshift({ id: Date.now(), game: GAME, numbers: b.dataset.nums, date: today });
-        localStorage.setItem('miniloto_purchased_memo_v1', JSON.stringify(list));
-        toast('購入メモに保存しました！');
       });
     });
 
@@ -1028,6 +1055,7 @@
       }
     });
 
+    $('openLuckCalendarTileBtn')?.addEventListener('click', () => { if (typeof window.openLuckModal === 'function') window.openLuckModal(); else document.getElementById('openLuckModalBtn')?.click(); });
     document.querySelectorAll('[data-goto]').forEach(btn => {
       btn.addEventListener('click', () => switchScreen(btn.dataset.goto));
     });

@@ -1,5 +1,5 @@
 /* =========================================================
-   宝くじ開運吉日カレンダー・カウントダウン・購入メモ・Xシェア スタイル
+   宝くじ開運吉日カレンダー・カウントダウン・Xシェア スタイル
    Refined Deep Navy (#07172b) & Burnished Gold (#d9a01c)
    ========================================================= */
 
@@ -90,7 +90,7 @@
   font-weight: 800;
 }
 
-/* Modal Overlay & Card (Auspicious Calendar & Purchased Memo) */
+/* Modal Overlay & Card (Auspicious Calendar) */
 .luck-modal-overlay {
   position: fixed;
   inset: 0;
@@ -274,41 +274,6 @@
   width: 14px;
   height: 14px;
   fill: currentColor;
-}
-
-/* Purchased Notes / Memo UI */
-.memo-card-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
-}
-.memo-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-}
-.memo-del-btn {
-  background: transparent;
-  border: 0;
-  color: #94a3b8;
-  cursor: pointer;
-  padding: 4px;
-}
-.memo-del-btn:hover { color: #f87171; }
-.memo-win-banner {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(217, 160, 28, 0.22), rgba(16, 185, 129, 0.20));
-  border: 1px solid rgba(242, 192, 65, 0.45);
-  margin-bottom: 12px;
-  font-size: 13px;
-  line-height: 1.6;
 }
 
 @media (max-width: 640px) {

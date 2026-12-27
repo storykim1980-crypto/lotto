@@ -10,6 +10,9 @@
   <link rel="canonical" href="https://miniloto-navi.com/numbers4.html" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#07172b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="宝くじナビ" />
   <meta property="og:title" content="ナンバーズ4分析ナビ | 無料ナンバーズ4統計・桁別分析" />
   <meta property="og:description" content="ナンバーズ4（0000〜9999）の最新抽選結果・桁別出現統計・ストレート/ボックス/セット確率診断・条件付き数字生成・当せん確認を無料で提供する非公式の統計分析ツール。" />
   <meta property="og:type" content="website" />
@@ -143,12 +146,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="apple-touch-icon" href="og-image.jpg" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f2b705' stroke='%23b7791f' stroke-width='4'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='%23372600'%3Eミ%3C/text%3E%3C/svg%3E" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3122957517118825" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="assets/tokens.css?v=20" />
-  <link rel="stylesheet" href="assets/app.css?v=20" />
-  <link rel="stylesheet" href="assets/numbers.css?v=20" />
-  <link rel="stylesheet" href="assets/luck.css?v=21" />
+  <link rel="stylesheet" href="assets/tokens.css?v=22" />
+  <link rel="stylesheet" href="assets/app.css?v=22" />
+  <link rel="stylesheet" href="assets/numbers.css?v=22" />
+  <link rel="stylesheet" href="assets/luck.css?v=22" />
 </head>
 <body class="no-ads" data-game="numbers4">
 <a class="skip-link no-print" href="#mainContent">メインコンテンツへ移動</a>
@@ -190,6 +193,15 @@
     <button class="tab" role="tab" aria-selected="false" data-screen="print"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>印刷控え</button>
   </div>
 </nav>
+<!-- Boat Race Style Official Headline Ticker -->
+<div class="official-ticker-bar no-print" aria-label="公式速報テロップ">
+  <div class="wrap official-ticker-inner">
+    <span class="ticker-badge"><span class="live-dot" aria-hidden="true"></span>最新速報</span>
+    <div class="ticker-content" id="officialTickerText">
+      【速報】第7143回 ナンバーズ4 当せん番号確定 ｜ 全7,143回データ・千/百/十/一の位 桁別ヒートマップ完全照合済 ｜ 毎週月〜金曜20時速報更新！
+    </div>
+  </div>
+</div>
 <main class="wrap" id="mainContent">
   <!-- 1. Dashboard -->
   <section class="screen active" id="screen-dashboard">
@@ -228,15 +240,78 @@
       </div>
     </div>
 
+    <!-- Boat Race Style Live Cockpit Stage -->
+    <div class="draw-round-wrapper no-print">
+      <div class="draw-round-bar" id="drawRoundBar" aria-label="直近抽せん回切替">
+        <span class="draw-round-label">抽せん回</span>
+      </div>
+    </div>
+
     <div class="dashboard-hero-grid" style="margin-bottom:16px">
-      <div class="card dashboard-latest-card">
-        <div class="section-kicker">最新抽選結果</div>
+      <div class="card dashboard-latest-card cockpit-card">
+        <div class="cockpit-card-kicker" style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:var(--racing-blue);letter-spacing:0.08em;margin-bottom:8px">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--racing-red)"></span>
+          <span>出走表・最新抽せん結果</span>
+        </div>
         <div id="latestBox"></div>
       </div>
-      <div class="card">
-        <h2>クイック診断</h2>
-        <div id="quickInsights" class="bar-list"></div>
+      
+      <!-- Boat Race 6-Tile Tactical Action Grid -->
+      <div class="boat-nav-grid no-print">
+        <button type="button" class="boat-nav-tile" data-goto="stats">
+          <span class="boat-nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+          <div class="boat-nav-body">
+            <b>桁別ヒートマップ</b>
+            <span>百/十/一の位 出現統計</span>
+          </div>
+          <span class="boat-nav-arrow">›</span>
+        </button>
+        <button type="button" class="boat-nav-tile primary" data-goto="predict">
+          <span class="boat-nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21"/></svg></span>
+          <div class="boat-nav-body">
+            <b>パターン数字生成</b>
+            <span>シングル・ダブル・合計値指定</span>
+          </div>
+          <span class="boat-nav-arrow">›</span>
+        </button>
+        <button type="button" class="boat-nav-tile" data-goto="pattern">
+          <span class="boat-nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+          <div class="boat-nav-body">
+            <b>形態別出現率</b>
+            <span>シングル/ダブル/トリプル分布</span>
+          </div>
+          <span class="boat-nav-arrow">›</span>
+        </button>
+        <button type="button" class="boat-nav-tile" data-goto="check">
+          <span class="boat-nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+          <div class="boat-nav-body">
+            <b>全回 当選確認</b>
+            <span>ストレート/ボックス即時判定</span>
+          </div>
+          <span class="boat-nav-arrow">›</span>
+        </button>
+        <button type="button" class="boat-nav-tile" id="openLuckCalendarTileBtn">
+          <span class="boat-nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <div class="boat-nav-body">
+            <b>開運吉日カレンダー</b>
+            <span>一粒万倍日・天赦日・大安</span>
+          </div>
+          <span class="boat-nav-arrow">›</span>
+        </button>
+        <button type="button" class="boat-nav-tile" data-goto="print">
+          <span class="boat-nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>
+          <div class="boat-nav-body">
+            <b>マークシート控え</b>
+            <span>売り場提出用控え・A4印刷</span>
+          </div>
+          <span class="boat-nav-arrow">›</span>
+        </button>
       </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>クイック診断</h2>
+      <div id="quickInsights" class="bar-list"></div>
     </div>
 
     <div class="grid cols-4 dashboard-metrics" id="dashboardMetrics" style="margin-bottom:16px"></div>
@@ -626,9 +701,9 @@
     </div>
   </div>
 </footer>
-<button id="scrollTopBtn" class="scroll-top-btn no-print" type="button" aria-label="ページ上部へ戻る"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>
+<button id="scrollTopBtn" class="scroll-top-btn no-print" type="button" aria-label="ページ上部へ戻る"><span class="pt-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></span><span class="pt-text">ページ<br>トップ</span></button>
 <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
-<script src="assets/luck.js?v=21" defer></script>
-<script src="assets/numbers.js?v=20" defer></script>
+<script src="assets/luck.js?v=22" defer></script>
+<script src="assets/numbers.js?v=22" defer></script>
 </body>
 </html>

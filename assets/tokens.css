@@ -23,6 +23,18 @@
   --line-2: #cbd5e1;
   --line-subtle: #edf2f7;
 
+  /* Boat Race Official Portal High-Impact Palette */
+  --racing-navy: #061528;
+  --racing-navy-2: #0a213d;
+  --racing-navy-3: #11325d;
+  --racing-blue: #0284c7;
+  --racing-blue-dark: #0369a1;
+  --racing-blue-glow: rgba(2, 132, 199, 0.4);
+  --racing-red: #e11d48;
+  --racing-red-glow: rgba(225, 29, 72, 0.4);
+  --racing-gold: #f2c041;
+  --racing-gold-glow: rgba(242, 192, 65, 0.4);
+  --racing-cyan: #06b6d4;
   /* Brand Palette: Deep Navy & Burnished Gold */
   --navy: #07172b;
   --navy-2: #0f2544;

@@ -1,5 +1,5 @@
 /* Service Worker for ミニロト分析ナビ PWA */
-const CACHE_NAME = 'miniloto-navi-pwa-v2';
+const CACHE_NAME = 'miniloto-navi-pwa-v3';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -19,6 +19,8 @@ const CORE_ASSETS = [
   '/assets/fallback-data.js',
   '/assets/numbers-fallback.js',
   '/assets/loto-fallback.js',
+  '/assets/subpage.css?v=22',
+  '/assets/subpage.js?v=22',
   '/manifest.json'
 ];
 

@@ -216,7 +216,7 @@
   box-shadow: 0 4px 14px rgba(7, 23, 43, 0.22);
 }
 
-/* Printable Slip & Memo */
+/* Printable Marksheet Slip */
 .marksheet-card {
   padding: 24px;
   border-radius: var(--radius-md);

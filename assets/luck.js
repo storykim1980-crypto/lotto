@@ -1,5 +1,5 @@
 /**
- * 宝くじ開運吉日カレンダー・次回抽せんカウントダウン・購入メモ・Xシェア
+ * 宝くじ開運吉日カレンダー・次回抽せんカウントダウン・Xシェア
  * Pure Vanilla JS, No Dependencies, 390px Hardened
  */
 'use strict';
@@ -99,7 +99,7 @@
         <div class="utility-left">
           ${luckBadgeHtml}
           <button type="button" class="utility-btn" id="openLuckModalBtn">吉日カレンダー</button>
-          <button type="button" class="utility-btn" id="openMemoModalBtn">購入メモ・当選照合</button>
+          
         </div>
         <div class="utility-right">
           <div class="countdown-pill" id="nextDrawCountdown"><span class="live-dot" aria-hidden="true"></span>次回抽せんまで <b id="countdownTimer">計算中...</b></div>
@@ -135,7 +135,7 @@
 
     // Event Listeners for Modals
     document.getElementById('openLuckModalBtn')?.addEventListener('click', () => openLuckModal());
-    document.getElementById('openMemoModalBtn')?.addEventListener('click', () => openMemoModal());
+    
   }
 
   // Interactive Luck Calendar Modal
@@ -236,108 +236,6 @@
     }
 
     renderCalendarBody();
-    modal.classList.add('open');
-  }
-
-  // Purchased Ticket Memo & Win Auto-Checker
-  const MEMO_STORAGE_KEY = 'miniloto_purchased_memo_v1';
-
-  function getMemoList() {
-    try { return JSON.parse(localStorage.getItem(MEMO_STORAGE_KEY) || '[]'); }
-    catch (e) { return []; }
-  }
-
-  function saveMemoList(list) {
-    try { localStorage.setItem(MEMO_STORAGE_KEY, JSON.stringify(list)); }
-    catch (e) {}
-  }
-
-  function openMemoModal() {
-    let modal = document.getElementById('memoModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'memoModal';
-      modal.className = 'luck-modal-overlay';
-      modal.innerHTML = `
-        <div class="luck-modal-card" role="dialog" aria-modal="true" aria-labelledby="memoModalTitle">
-          <div class="luck-modal-header">
-            <h3 id="memoModalTitle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>購入メモ（ローカル保存・自動当せん照合）</h3>
-            <button type="button" class="luck-modal-close" aria-label="閉じる">&times;</button>
-          </div>
-          <div class="luck-modal-body">
-            <div id="memoWinBannerBox"></div>
-            <p class="small muted" style="margin:0 0 10px">購入した数字をブラウザ（端末内）に保存しておくと、最新回が更新された際に当せん結果を自動照合します。サーバーに送信されない安心設計です。</p>
-            <div class="form-grid" style="align-items:end">
-              <div class="span2">
-                <label>くじ種別</label>
-                <select id="memoGameSelect" class="select">
-                  <option value="miniloto">ミニロト (5個)</option>
-                  <option value="loto6">ロト6 (6個)</option>
-                  <option value="loto7">ロト7 (7個)</option>
-                  <option value="numbers3">ナンバーズ3 (3桁)</option>
-                  <option value="numbers4">ナンバーズ4 (4桁)</option>
-                </select>
-              </div>
-              <div class="span2">
-                <label>購入数字（半角スペースまたは連続数字）</label>
-                <input id="memoNumInput" class="input mono" placeholder="例: 03 14 17 22 29" />
-              </div>
-              <div class="span4 tools">
-                <button type="button" class="btn gold" id="memoAddBtn">メモに保存</button>
-              </div>
-            </div>
-            <h4 style="margin:18px 0 8px;font-size:13px;color:var(--gold-bright)">保存済み購入メモ一覧</h4>
-            <div class="memo-card-list" id="memoListContainer"></div>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-
-      modal.querySelector('.luck-modal-close').addEventListener('click', () => modal.classList.remove('open'));
-      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
-
-      document.getElementById('memoAddBtn').addEventListener('click', () => {
-        const game = document.getElementById('memoGameSelect').value;
-        const val = (document.getElementById('memoNumInput').value || '').trim();
-        if (!val) return;
-        const list = getMemoList();
-        list.unshift({ id: Date.now(), game, numbers: val, date: formatISODate(new Date()) });
-        saveMemoList(list);
-        document.getElementById('memoNumInput').value = '';
-        renderMemoList();
-      });
-    }
-
-    function renderMemoList() {
-      const list = getMemoList();
-      const container = document.getElementById('memoListContainer');
-      if (!list.length) {
-        container.innerHTML = '<p class="muted">保存済みの購入メモはありません。</p>';
-        return;
-      }
-      const gameLabels = { miniloto: 'ミニロト', loto6: 'ロト6', loto7: 'ロト7', numbers3: 'ナンバーズ3', numbers4: 'ナンバーズ4' };
-      container.innerHTML = list.map(item => `
-        <div class="memo-item">
-          <div>
-            <span class="pill" style="font-size:10px;padding:2px 6px">${gameLabels[item.game] || item.game}</span>
-            <b class="mono" style="margin-left:8px;font-size:14px;color:#ffffff">${item.numbers}</b>
-            <span class="muted small" style="margin-left:8px">${item.date}</span>
-          </div>
-          <button type="button" class="memo-del-btn" data-del="${item.id}" title="削除">&times;</button>
-        </div>
-      `).join('');
-
-      container.querySelectorAll('[data-del]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.dataset.del);
-          const next = getMemoList().filter(x => x.id !== id);
-          saveMemoList(next);
-          renderMemoList();
-        });
-      });
-    }
-
-    renderMemoList();
     modal.classList.add('open');
   }
 

@@ -26,5 +26,37 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "ミニロト分析",
+      "short_name": "ミニロト",
+      "description": "ミニロト過去全回データ・統計・数字生成",
+      "url": "/index.html"
+    },
+    {
+      "name": "ロト6分析",
+      "short_name": "ロト6",
+      "description": "ロト6全回統計・キャリーオーバー・バックテスト",
+      "url": "/loto6.html"
+    },
+    {
+      "name": "ロト7分析",
+      "short_name": "ロト7",
+      "description": "ロト7全回統計・10億円キャリーオーバー・数字生成",
+      "url": "/loto7.html"
+    },
+    {
+      "name": "ナンバーズ3分析",
+      "short_name": "ナンバーズ3",
+      "description": "ナンバーズ3全7,100回超データ・桁別ヒートマップ",
+      "url": "/numbers3.html"
+    },
+    {
+      "name": "ナンバーズ4分析",
+      "short_name": "ナンバーズ4",
+      "description": "ナンバーズ4全7,100回超データ・ボックス/ストレート分析",
+      "url": "/numbers4.html"
+    }
   ]
 }

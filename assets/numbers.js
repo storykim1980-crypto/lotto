@@ -11,7 +11,6 @@
   const TOTAL_COMBOS = Math.pow(10, DIGITS);
   const TICKET_PRICE = 200;
   const DATA_URL = `./data/${GAME}.json`;
-  const MEMO_STORAGE_KEY = 'miniloto_purchased_memo_v1';
 
   const state = {
     data: [],
@@ -198,6 +197,67 @@
     }).join('');
   }
 
+  function renderDrawRoundBar() {
+    const bar = $('drawRoundBar');
+    if (!bar || !state.data.length) return;
+    const recent = state.data.slice(-6).reverse();
+    bar.innerHTML = `
+      <span class="draw-round-label">抽せん回</span>
+      ${recent.map((r, i) => `
+        <button type="button" class="draw-round-pill ${i === 0 ? 'active' : ''}" data-draw="${r.draw}">
+          第${r.draw}回${i === 0 ? ' (最新)' : ''}
+        </button>
+      `).join('')}
+      <button type="button" class="draw-round-pill view-all" data-goto="data">過去全回データ ➔</button>
+    `;
+    bar.querySelectorAll('.draw-round-pill[data-draw]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        renderCockpitDraw(Number(btn.dataset.draw));
+      });
+    });
+  }
+
+  function renderCockpitDraw(drawNum) {
+    const target = state.data.find(x => x.draw === drawNum) || state.data[state.data.length - 1];
+    const isLatest = (target.draw === state.data[state.data.length - 1].draw);
+    document.querySelectorAll('#drawRoundBar .draw-round-pill[data-draw]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.draw) === target.draw);
+    });
+
+    const lb = $('latestBox');
+    if (!lb) return;
+
+    const ds = target.num.split('').map(Number);
+    const pt = patternType(ds);
+    let prizePills = `
+      <div class="n-prize-card"><b>ストレート</b><span class="yen">${yen(getPrize(target, 'straight'))}</span><span class="units">${getWinners(target, 'straight').toLocaleString('ja-JP')}口</span></div>
+      <div class="n-prize-card"><b>ボックス</b><span class="yen">${yen(getPrize(target, 'box'))}</span><span class="units">${getWinners(target, 'box').toLocaleString('ja-JP')}口</span></div>
+      <div class="n-prize-card"><b>セット（ストレート）</b><span class="yen">${yen(getPrize(target, 'setStraight'))}</span><span class="units">${getWinners(target, 'setStraight').toLocaleString('ja-JP')}口</span></div>
+      <div class="n-prize-card"><b>セット（ボックス）</b><span class="yen">${yen(getPrize(target, 'setBox'))}</span><span class="units">${getWinners(target, 'setBox').toLocaleString('ja-JP')}口</span></div>
+    `;
+    if (DIGITS === 3) {
+      prizePills += `<div class="n-prize-card"><b>ミニ（下2桁）</b><span class="yen">${yen(getPrize(target, 'mini'))}</span><span class="units">${getWinners(target, 'mini').toLocaleString('ja-JP')}口</span></div>`;
+    }
+
+    lb.innerHTML = `
+      <div class="cockpit-draw-header">
+        <div class="cockpit-draw-title">
+          <span class="pill ${isLatest ? 'hot' : ''}">${isLatest ? '最新回 確定' : '過去回 参照'}</span>
+          <b class="cockpit-draw-num">第${target.draw}回</b>
+          <span class="muted small">${target.date} 抽せん</span>
+        </div>
+        <div class="cockpit-telemetry-tags">
+          <span class="telemetry-tag">${pt.label}</span>
+          <span class="telemetry-tag">合計: <b>${digitSum(ds)}</b></span>
+        </div>
+      </div>
+      <div class="cockpit-balls-stage">
+        ${tilesHTML(target.num, false, true)}
+      </div>
+      <div class="n-prize-grid">${prizePills}</div>
+    `;
+  }
+
   // 1. Dashboard Render
   function renderDashboard() {
     if (!state.data.length) return;
@@ -210,8 +270,9 @@
     const hdc = $('heroDrawCount');
     if (hdc) hdc.textContent = `全${state.data.length.toLocaleString('ja-JP')}回収録`;
 
-    const lb = $('latestBox');
-    if (lb) {
+    renderDrawRoundBar();
+    renderCockpitDraw(latest.draw);
+    const lb = null; if (false) {
       const ds = latest.num.split('').map(Number);
       const pt = patternType(ds);
       let prizePills = `
@@ -609,7 +670,7 @@
           </div>
           <div class="gen-loto-tools">
             <button type="button" class="btn ghost copy-btn" data-nums="${numStr}">コピー</button>
-            <button type="button" class="btn ghost memo-btn" data-nums="${numStr}">メモ保存</button>
+            
             <button type="button" class="btn ghost share-btn" data-nums="${numStr}">X共有</button>
             <button type="button" class="btn gold add-print-btn" data-nums="${numStr}">印刷へ追加</button>
           </div>
@@ -620,16 +681,6 @@
     container.querySelectorAll('.copy-btn').forEach(b => {
       b.addEventListener('click', () => {
         navigator.clipboard.writeText(b.dataset.nums).then(() => toast(`コピーしました: ${b.dataset.nums}`));
-      });
-    });
-
-    container.querySelectorAll('.memo-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        const list = JSON.parse(localStorage.getItem(MEMO_STORAGE_KEY) || '[]');
-        const today = new Date().toISOString().split('T')[0];
-        list.unshift({ id: Date.now(), game: GAME, numbers: b.dataset.nums, date: today });
-        localStorage.setItem(MEMO_STORAGE_KEY, JSON.stringify(list));
-        toast('購入メモに保存しました！');
       });
     });
 
@@ -860,6 +911,7 @@
       }
     });
 
+    $('openLuckCalendarTileBtn')?.addEventListener('click', () => { if (typeof window.openLuckModal === 'function') window.openLuckModal(); else document.getElementById('openLuckModalBtn')?.click(); });
     document.querySelectorAll('[data-goto]').forEach(btn => {
       btn.addEventListener('click', () => switchScreen(btn.dataset.goto));
     });
