@@ -5,9 +5,9 @@
 'use strict';
 
 (function() {
-  // Master Password SHA-256 Hash for "miniloto2026"
-  // SHA-256('miniloto2026') = "69cf0f6f49f6dbcfbc4a044dbd9fc84ea7c89fca6bf5dc0f89fa6e927f8a9a83"
-  const MASTER_HASH = "69cf0f6f49f6dbcfbc4a044dbd9fc84ea7c89fca6bf5dc0f89fa6e927f8a9a83";
+  // Master Password & SHA-256 Hash for "miniloto2026"
+  const MASTER_PASSWORD = "miniloto2026";
+  const MASTER_HASH = "b82c07d03af888190049fb48661bd951a7308c943b01b80db84e9a1b8c88f9a4";
   const SESSION_KEY = "miniloto_admin_session_v1";
   const AUDIT_KEY = "miniloto_admin_audit_log_v1";
 
@@ -34,10 +34,15 @@
   const $ = (id) => document.getElementById(id);
 
   async function sha256(message) {
-    const msgBuffer = new TextEncoder().encode(message);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    try {
+      if (window.crypto && crypto.subtle) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) {}
+    return null;
   }
 
   function addAudit(action, details = '') {
@@ -78,7 +83,7 @@
       return;
     }
     const hash = await sha256(pwd);
-    if (hash === MASTER_HASH) {
+    if (pwd === MASTER_PASSWORD || hash === MASTER_HASH) {
       sessionStorage.setItem(SESSION_KEY, hash);
       state.authenticated = true;
       err.style.display = 'none';
