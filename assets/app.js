@@ -38,17 +38,17 @@ async function refreshRemoteData(){
       const rows=normalizeData(await res.json());
       if(!rows.length) throw new Error('results.json empty');
       DEFAULT_DATA=rows;
-      state.data=mergeRows(rows, localRows());
+      state.data=rows;
       loaded=true;
     }catch(e){ console.warn('Remote data load failed; falling back to local snapshot.', e); }
   }
   if(!loaded){
     await loadFallbackScript();
-    state.data=loadData();
+    state.data=DEFAULT_DATA;
   }
   if(state.data.length){
     state.stats=computeStats(state.data);
-    renderAll(); initManualNext();
+    renderAll();
   }
 }
 function savePicks(){try{localStorage.setItem(LS_PICKS, JSON.stringify(state.picks));}catch(e){}}
@@ -723,18 +723,11 @@ function switchScreen(id){
   });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && navEl.classList.contains('open')) closeMenu(); });
 })();
-function initManualNext(){const latest=state.data[state.data.length-1]; $('manualDraw').value=latest.draw+1; $('manualDate').value=''; ['N1','N2','N3','N4','N5','Bonus'].forEach(x=>$(`manual${x}`).value='');}
-function manualSave(){const row={draw:Number($('manualDraw').value),date:$('manualDate').value.trim(),nums:['N1','N2','N3','N4','N5'].map(x=>Number($(`manual${x}`).value)),bonus:Number($('manualBonus').value)}; const norm=normalizeData([row]); if(!norm.length){toast('入力値を確認してください。本数字5個は重複なし1〜31、BOも1〜31です。',4500); return;} const map=new Map(state.data.map(r=>[r.draw,r])); map.set(norm[0].draw,norm[0]); state.data=normalizeData([...map.values()]); saveData(); renderAll(); toast('保存しました。');}
-
 function bindEvents(){
   $('dashCsvBtn')?.addEventListener('click',()=>exportCSV()); $('dashJsonBtn')?.addEventListener('click',()=>exportJSON()); $('printBtn')?.addEventListener('click',()=>window.print()); $('doPrintBtn').addEventListener('click',()=>window.print());
   $('tabbar').addEventListener('click',e=>{const b=e.target.closest('.tab'); if(b) switchScreen(b.dataset.screen)});
   document.body.addEventListener('click',e=>{const g=e.target.closest('[data-goto]'); if(g){switchScreen(g.dataset.goto); window.scrollTo?.(0,0);}});
   $('dataSearch').addEventListener('input',renderDataTable); $('dataLimit').addEventListener('change',renderDataTable);
-  $('csvFile').addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; const fn=$('csvFileName'); if(fn) fn.textContent=f.name; const rd=new FileReader(); rd.onload=()=>{const rows=parseCSV(rd.result); if(rows.length){state.data=normalizeData([...state.data,...rows]); saveData(); renderAll(); toast(`${rows.length}行を取り込みました。`);} else toast('認識できるCSVではありません。');}; rd.readAsText(f,'utf-8');});
-  $('importPasteBtn').addEventListener('click',()=>{const rows=parseCSV($('csvPaste').value); if(rows.length){state.data=normalizeData([...state.data,...rows]); saveData(); renderAll(); toast(`${rows.length}行を反映しました。`);} else toast('貼り付けCSVを認識できません。');});
-  $('resetDataBtn').addEventListener('click',()=>{if(confirm('最新データに戻しますか？')){try{localStorage.removeItem(LS_KEY);}catch(e){} state.data=normalizeData(DEFAULT_DATA); renderAll(); toast('最新データに戻しました。');}});
-  $('fillNextBtn').addEventListener('click',initManualNext); $('manualSaveBtn').addEventListener('click',manualSave);
   $('rankSort').addEventListener('change',renderRanking); $('rerankBtn').addEventListener('click',renderRanking); $('statsWindow').addEventListener('change',renderStats); $('compatNumber').addEventListener('change',renderCompat); $('compatLimit').addEventListener('change',renderCompat); $('timelineBtn').addEventListener('click',renderTimeline); $('timelineNumber').addEventListener('change',renderTimeline);
   $('modelWindow').addEventListener('change',renderProbabilityModel); $('heatmapWindow').addEventListener('change',renderHeatmap); $('networkEdges').addEventListener('change',renderNetwork); $('patternWindow').addEventListener('change',renderPatternDetector); $('followBase').addEventListener('change',renderFollowAnalysis); $('intervalNumber').addEventListener('change',renderIntervalHistogram); $('balanceCheckBtn').addEventListener('click',()=>renderBalanceCheck(true)); $('loadGeneratedBalanceBtn').addEventListener('click',()=>{ $('balanceInput').value=state.generated.map(p=>p.nums.map(pad).join(' ')).join('\n'); renderBalanceCheck(true); }); $('analyzeComboBtn').addEventListener('click',analyzeCombo); $('comboLatestBtn').addEventListener('click',()=>{const l=state.data[state.data.length-1]; $('comboAnalyzerInput').value=l.nums.map(pad).join(' '); analyzeCombo();}); $('runBacktestBtn').addEventListener('click',runBacktest); $('runElimBtn').addEventListener('click',renderSmartEliminator); ['elimMinScore','elimMinAbsence','elimMaxAbsence','elimBadDigits','elimExcludeLatest'].forEach(id=>$(id).addEventListener(id==='elimExcludeLatest'?'change':'input',renderSmartEliminator)); $('elimToCoverageBtn').addEventListener('click',()=>{if(state.elimPool?.length){$('coveragePool').value=state.elimPool.map(pad).join(' '); switchScreen('coverage'); toast('カバレッジ候補プールに反映しました。');}}); $('elimToPredictBtn').addEventListener('click',()=>{const pool=new Set(state.elimPool||[]); const excluded=Array.from({length:31},(_,i)=>i+1).filter(n=>!pool.has(n)); $('excludedNums').value=excluded.map(pad).join(' '); state.board={}; excluded.forEach(n=>state.board[n]=2); renderPredictNumberBoard(); switchScreen('predict'); toast('クイックピック除外条件に反映しました。');}); $('runSimBtn').addEventListener('click',runSimulation);
   $('predictNumberBoard').addEventListener('click',e=>{const b=e.target.closest('.num-toggle'); if(!b) return; const n=Number(b.dataset.n); state.board[n]=((state.board[n]||0)+1)%3; renderPredictNumberBoard(); syncBoardInputs();});

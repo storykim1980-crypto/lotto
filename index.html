@@ -207,7 +207,7 @@
           <div class="hero-metric-grid">
             <div class="hero-metric-card">
               <span class="hero-metric-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
-              <div><b id="heroDrawCount">全1,416回収録</b><span>1999年〜最新回</span></div>
+              <div><b id="heroDrawCount">全1,418回収録</b><span>1999年〜最新回</span></div>
             </div>
             <div class="hero-metric-card">
               <span class="hero-metric-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
@@ -592,45 +592,21 @@
 
 
   <section class="screen" id="screen-data">
-    <div class="grid cols-2">
-      <div class="card">
-        <h2>データ取り込み</h2>
-        <div id="dataQualityBox"></div>
-        <div class="warnbox small">現在のデータはミニロト公開履歴データ基準の第1回から最新回までです。毎週火曜の抽せん後に自動更新され、CSVアップロード/貼り付けでも取り込めます。</div>
-        <div style="height:12px"></div>
-        <label>CSVファイルアップロード</label>
-        <input type="file" id="csvFile" accept=".csv,.txt" hidden />
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <label for="csvFile" class="btn secondary" style="margin:0;cursor:pointer">CSVファイルを選択</label>
-          <span id="csvFileName" class="muted small">選択されていません</span>
-        </div>
-        <div style="height:10px"></div>
-        <label>CSV貼り付け</label>
-        <textarea id="csvPaste" class="textarea mono" placeholder="draw,date,n1,n2,n3,n4,n5,bonus&#10;1400,2026/8/18,01,14,15,17,29,30"></textarea>
-        <div class="tools" style="margin-top:10px">
-          <button class="btn" id="importPasteBtn">貼り付けCSVを反映</button>
-          <button class="btn secondary" id="resetDataBtn">内蔵データに戻す</button>
-        </div>
-        <p class="help">対応形式: draw/date/n1〜n5/bonus、または日本語ヘッダー（開催回、開催日、本数字、BO）。ヘッダー無しは8列順で認識します。</p>
+    <div class="pro-banner pb">
+      <div class="pb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+      <div class="pb-body">
+        <strong>ミニロト 過去全回データベース＆オープンデータ出力</strong>
+        <p>1999年4月13日の第1回から最新回までの全記録を完全収録。抽せん回・日付・当せん数字での高速検索、CSV・JSON形式での一括ダウンロードに対応しています。</p>
       </div>
-      <div class="card">
-        <h2>手動で最新回追加/修正</h2>
-        <div class="form-grid">
-          <div><label>回</label><input id="manualDraw" class="input" type="number" min="1"></div>
-          <div><label>日付</label><input id="manualDate" class="input" placeholder="2026/8/4"></div>
-          <div><label>N1</label><input id="manualN1" class="input" type="number" min="1" max="31"></div>
-          <div><label>N2</label><input id="manualN2" class="input" type="number" min="1" max="31"></div>
-          <div><label>N3</label><input id="manualN3" class="input" type="number" min="1" max="31"></div>
-          <div><label>N4</label><input id="manualN4" class="input" type="number" min="1" max="31"></div>
-          <div><label>N5</label><input id="manualN5" class="input" type="number" min="1" max="31"></div>
-          <div><label>BO</label><input id="manualBonus" class="input" type="number" min="1" max="31"></div>
-          <div class="span4 tools"><button class="btn good" id="manualSaveBtn">追加/修正保存</button><button class="btn secondary" id="fillNextBtn">次回を入力</button></div>
-        </div>
+      <div class="pb-side">
+        <span class="pill good">収録: 全1,418回</span>
+        <span class="inline-note" style="margin-left:8px">毎週火曜 20:45 公式同期</span>
       </div>
     </div>
+
     <div class="card" style="margin-top:14px">
       <div class="tools" style="justify-content:space-between">
-        <h2 style="margin:0">全結果DB</h2>
+        <h2 style="margin:0">全抽せん結果一覧（第1回〜最新回）</h2>
         <div class="tools"><div><input id="dataSearch" class="input" placeholder="回・日付・数字検索" style="width:260px;max-width:100%"><span class="dataSearchHelp">例: 1397, 2026/7, 03 14 31</span></div><select id="dataLimit" class="select" style="width:120px"><option>50</option><option selected>100</option><option>300</option><option>1500</option><option value="all">ALL</option></select><button class="btn secondary" id="dashCsvBtn" title="全データをCSVでダウンロード">CSV</button><button class="btn secondary" id="dashJsonBtn" title="全データをJSONでダウンロード">JSON</button></div>
       </div>
       <div class="table-wrap" style="margin-top:12px"><table id="dataTable"></table></div>

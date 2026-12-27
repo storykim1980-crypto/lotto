@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MINILOTO NAVI — 管理者専用ダッシュボード</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="icon" href="../favicon.ico">
+</head>
+<body>
+
+  <!-- Authentication Modal Overlay -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>MINILOTO NAVI ADMIN</span>
+      </div>
+      <h2 class="auth-title">管理者認証</h2>
+      <p class="auth-desc">サイト運営・データ管理コンソールへのアクセスには認証が必要です。</p>
+      <div class="auth-form">
+        <div class="auth-input-group">
+          <label for="authPassword">管理者マスターパスワード</label>
+          <input type="password" id="authPassword" class="auth-input" placeholder="パスワードを入力" autocomplete="current-password">
+        </div>
+        <button type="button" class="auth-btn" id="authLoginBtn">認証してログイン</button>
+        <div class="auth-error" id="authError">パスワードが正しくありません。</div>
+        <div class="auth-note">※ 暗号化SHA-256トークンによるクライアント保護を実施中。本番環境ではCloudflare Zero Trust / Pages Accessでの多要素認証も併用可能です。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-kicker">EXECUTIVE COCKPIT</div>
+      <div class="brand-title">ミニロト分析ナビ</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">運営・データ管理</div>
+      <button type="button" class="nav-item active" data-sec="overview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>全体運営概況</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="datamanager">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <span>抽せんデータ管理</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="csvupload">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>CSVアップロード</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="csvexport">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>CSVエクスポート</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="validation">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>データ完全性検証</span>
+      </button>
+
+      <div class="nav-section-title">保守・バックアップ</div>
+      <button type="button" class="nav-item" data-sec="backup">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>データバックアップ</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="restore">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><polyline points="21 3 21 8 16 8"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><polyline points="3 21 3 16 8 16"/></svg>
+        <span>データ復元</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="autoupdate">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>自動更新・GitHub連携</span>
+      </button>
+
+      <div class="nav-section-title">セキュリティ・監視</div>
+      <button type="button" class="nav-item" data-sec="auditlog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>管理者操作ログ</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="errorlog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>エラー監視ログ</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="systemhealth">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        <span>システム・CDN状態</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="seocockpit">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>SEO・検索流入分析</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-badge">認証中: Admin</div>
+      <button type="button" class="logout-btn" id="logoutBtn">ログアウト</button>
+    </div>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button type="button" class="mobile-menu-toggle" id="mobileToggle" aria-label="メニュー開閉">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="header-title-wrap">
+          <h1 id="headerTitle">全体運営概況</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="status-indicator">
+          <span class="status-indicator-dot"></span>
+          <span>Cloudflare CDN 正常稼働</span>
+        </div>
+        <a href="../index.html" class="view-site-link" target="_blank" rel="noopener">
+          <span>本番サイトを見る</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <div class="admin-body">
+
+      <!-- 1. Overview Section -->
+      <section class="admin-section active" id="section-overview">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">総収録抽せん回数</div>
+            <div class="stat-value" id="statTotalDraws">- 回</div>
+            <div class="stat-sub">5大宝くじ全回収録 (1994年〜現在)</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">ミニロト 最新回</div>
+            <div class="stat-value" id="statMiniDraw">-</div>
+            <div class="stat-sub">火曜抽せん (全1,418回)</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-label">ロト6 / ロト7 最新</div>
+            <div class="stat-value"><span id="statLoto6Draw">-</span> / <span id="statLoto7Draw">-</span></div>
+            <div class="stat-sub">木金抽せん (L6: 2,166回 / L7: 708回)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ナンバーズ3 / 4 最新</div>
+            <div class="stat-value"><span id="statN3Draw">-</span> / <span id="statN4Draw">-</span></div>
+            <div class="stat-sub">平日常時同期 (各7,143回)</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">5大宝くじ データベース稼働状況サマリー</div>
+              <div class="panel-desc">全データセットの連番連続性、欠損、最新更新日を即時確認できます。</div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="window.location.hash='';document.querySelector('[data-sec=validation]').click()">データ完全性検証を実行</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>対象宝くじ</th>
+                  <th>規格 / ルール</th>
+                  <th>総収録回数</th>
+                  <th>最新抽せん回号</th>
+                  <th>データ健全性</th>
+                </tr>
+              </thead>
+              <tbody id="overviewTableBody">
+                <!-- Generated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">最終自動更新・同期ステータス</div>
+              <div class="panel-desc">GitHub Actionsによるクラウド同期スケジュール状況です。</div>
+            </div>
+            <span class="badge badge-green">CRON AUTO-RUNNING</span>
+          </div>
+          <div style="font-size:13px;color:var(--admin-muted);line-height:1.7">
+            <div>• <b>最新同期完了日時:</b> <span id="statLastSync" style="color:#ffffff;font-weight:700">-</span></div>
+            <div>• <b>同期元:</b> 楽天宝くじバックナンバー ＆ みずほ銀行公式（自動フォールバック保護稼働中）</div>
+            <div>• <b>デプロイ方式:</b> Cloudflare Pages Git-Push連動 (Zero-Downtime Instant Purge)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Data Manager Section -->
+      <section class="admin-section" id="section-datamanager">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">抽せんデータ管理・レコード編集</div>
+              <div class="panel-desc">過去抽せん番号、日付、賞金データを直接確認・修正できます。</div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <select id="selectDataGame" class="form-control" style="width:160px">
+                <option value="miniloto">ミニロト (1,418回)</option>
+                <option value="loto6">ロト6 (2,166回)</option>
+                <option value="loto7">ロト7 (708回)</option>
+                <option value="numbers3">ナンバーズ3 (7,143回)</option>
+                <option value="numbers4">ナンバーズ4 (7,143回)</option>
+              </select>
+              <input type="text" id="searchDataInput" class="form-control" placeholder="回号・日付・数字検索..." style="width:200px">
+              <select id="selectDataLimit" class="form-control" style="width:90px">
+                <option value="50">50件</option>
+                <option value="100" selected>100件</option>
+                <option value="300">300件</option>
+                <option value="1000">1000件</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+            <span class="small muted" id="dataManagerCount">表示中: 0 件</span>
+            <button type="button" class="btn btn-secondary" onclick="alert('最新回追加はCSVアップロードまたはGitHub Actions自動同期をご利用ください。')">＋ 新規回号追加</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead id="managerTableHead">
+                <!-- Dynamic headers -->
+              </thead>
+              <tbody id="managerTableBody">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CSV Upload Section -->
+      <section class="admin-section" id="section-csvupload">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">管理者専用 CSV一括取り込み</div>
+              <div class="panel-desc">過去データの一括インポートや最新抽せんデータの反映を行います。</div>
+            </div>
+            <span class="badge badge-gold">ADMIN STRICT CHECK</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="max-width:240px">
+              <label for="uploadGameSelect">取り込み対象宝くじ</label>
+              <select id="uploadGameSelect" class="form-control">
+                <option value="miniloto">ミニロト (draw,date,nums,bonus,prizes)</option>
+                <option value="loto6">ロト6 (draw,date,nums,bonus,carryover)</option>
+                <option value="loto7">ロト7 (draw,date,nums,bonus[2],carryover)</option>
+                <option value="numbers3">ナンバーズ3 (draw,date,num,prizes)</option>
+                <option value="numbers4">ナンバーズ4 (draw,date,num,prizes)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="upload-dropzone" onclick="$('csvFileInput').click()">
+            <div class="dropzone-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <b style="font-size:15px;color:#ffffff">CSVファイルを選択するか、ここにドラッグ＆ドロップしてください</b>
+            <p class="small muted" style="margin-top:6px">最大ファイルサイズ: 10MB (UTF-8エンコード推奨)</p>
+            <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none">
+          </div>
+
+          <div style="margin-top:20px;display:flex;justify-content:flex-end">
+            <button type="button" class="btn btn-primary" id="processUploadBtn">ファイル解析・事前検証実行</button>
+          </div>
+
+          <div id="uploadPreviewCard" class="panel-card" style="display:none;margin-top:24px;border-color:var(--admin-border-gold)">
+            <div class="panel-title" style="margin-bottom:12px">事前検証レポート</div>
+            <div id="uploadPreviewLog" style="font-size:13px;line-height:1.7;color:var(--admin-muted)"></div>
+            <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px">
+              <button type="button" class="btn btn-secondary" onclick="$('uploadPreviewCard').style.display='none'">キャンセル</button>
+              <button type="button" class="btn btn-primary" id="applyUploadBtn">データセットに適用・保存</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CSV Export Section -->
+      <section class="admin-section" id="section-csvexport">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">公式オープンデータ CSVエクスポート</div>
+              <div class="panel-desc">稼働中の全レコードを完全なUTF-8 CSVファイルとして出力します。</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="max-width:260px">
+              <label for="exportGameSelect">エクスポート対象くじ</label>
+              <select id="exportGameSelect" class="form-control">
+                <option value="miniloto">ミニロト (全1,418回)</option>
+                <option value="loto6">ロト6 (全2,166回)</option>
+                <option value="loto7">ロト7 (全708回)</option>
+                <option value="numbers3">ナンバーズ3 (全7,143回)</option>
+                <option value="numbers4">ナンバーズ4 (全7,143回)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:16px">
+            <button type="button" class="btn btn-primary" id="exportCsvBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>選択したくじの全データCSVをダウンロード</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Validation Section -->
+      <section class="admin-section" id="section-validation">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">5大宝くじ 18,578回 全数完全性検証エンジン</div>
+              <div class="panel-desc">連番欠損、回号重複、数字範囲、ボーナス衝突、賞金整合性を一括自動スキャンします。</div>
+            </div>
+            <button type="button" class="btn btn-primary" id="runValidationBtn">今すぐ全数検証を実行</button>
+          </div>
+          <div id="validationResultsBox">
+            <p class="muted">「今すぐ全数検証を実行」を押すと、全18,578レコードの精密スキャンが開始されます。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Backup Section -->
+      <section class="admin-section" id="section-backup">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">フルスナップショット・バックアップ作成</div>
+              <div class="panel-desc">5大宝くじ全18,578回と全メタデータを単一のJSONスナップショットとして即時出力します。</div>
+            </div>
+            <span class="badge badge-green">SAFE SNAPSHOT</span>
+          </div>
+
+          <p style="font-size:13.5px;color:var(--admin-muted);margin-bottom:20px;line-height:1.7">
+            買収後のサイト移管、サーバー移行、データ改修前のセーフティネットとしてご利用ください。<br>
+            このバックアップファイルには、ミニロト・ロト6・ロト7・ナンバーズ3・ナンバーズ4の全過去回抽せん結果および更新履歴が含まれます。
+          </p>
+
+          <button type="button" class="btn btn-primary" id="createBackupBtn" style="padding:12px 20px;font-size:14px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>完全バックアップJSONを作成してダウンロード</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 7. Restore Section -->
+      <section class="admin-section" id="section-restore">
+        <div class="panel-card" style="border-color:rgba(239, 68, 68, 0.4)">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title" style="color:#fca5a5">緊急データ復元・ロールバック</div>
+              <div class="panel-desc">過去に作成したバックアップJSONファイルを読み込み、データセットを安全に復元します。</div>
+            </div>
+            <span class="badge badge-red">DANGER ZONE</span>
+          </div>
+
+          <div style="background:var(--admin-red-bg);border:1px solid rgba(239,68,68,0.3);padding:14px 18px;border-radius:10px;font-size:13px;color:#fecaca;margin-bottom:20px">
+            ⚠️ <b>ご注意:</b> 復元を実行すると、現在のメモリ内データセットがバックアップファイルの内容で上書きされます。作業前に必ず現在のスナップショットを作成してください。
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="max-width:360px">
+              <label for="restoreFileInput">復元用バックアップJSONファイル</label>
+              <input type="file" id="restoreFileInput" class="form-control" accept=".json">
+            </div>
+          </div>
+
+          <div style="margin-top:16px">
+            <button type="button" class="btn btn-danger" id="restoreBackupBtn">バックアップから復元を実行</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Auto Update Section -->
+      <section class="admin-section" id="section-autoupdate">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">GitHub Actions 自動更新パイプライン管理</div>
+              <div class="panel-desc">定期クローリング、抽せん結果速報、Cloudflare自動再デプロイの設定状況です。</div>
+            </div>
+            <span class="badge badge-green">CRON TIMETABLE</span>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ワークフロー名</th>
+                  <th>抽せん日時</th>
+                  <th>定期CRONスケジュール (日本時間 JST)</th>
+                  <th>対象スクリプト</th>
+                  <th>ステータス</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>Update Miniloto Results</b></td>
+                  <td>毎週火曜 18:45</td>
+                  <td>火曜 20:40 (1次) / 22:00 (2次) / 水曜 09:10 (予備)</td>
+                  <td><code>scripts/update_miniloto.py</code></td>
+                  <td><span class="badge badge-green">Active (自動)</span></td>
+                </tr>
+                <tr>
+                  <td><b>Update Loto 6 & 7 Results</b></td>
+                  <td>月・木・金 18:45</td>
+                  <td>月・木・金 20:45 (1次) / 22:15 (2次) / 翌朝 09:10 (予備)</td>
+                  <td><code>scripts/update_loto.py</code></td>
+                  <td><span class="badge badge-green">Active (自動)</span></td>
+                </tr>
+                <tr>
+                  <td><b>Update Numbers 3 & 4</b></td>
+                  <td>平日常時 18:45</td>
+                  <td>月〜金 20:45 (1次) / 22:15 (2次)</td>
+                  <td><code>scripts/update_numbers.py</code></td>
+                  <td><span class="badge badge-green">Active (自動)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:20px;padding:16px;background:rgba(255,255,255,0.03);border-radius:10px;font-size:13px;line-height:1.7;color:var(--admin-muted)">
+            <b style="color:#ffffff">手動で即時更新を実行する場合:</b><br>
+            GitHubリポジトリの <code>Actions</code> タブへアクセスし、該当のワークフローを選択して <b>「Run workflow」</b> を押してください。<br>
+            スクリプトが最新回を自動取得し、データが更新されるとCloudflare Pagesへ即時自動反映されます。
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Audit Log Section -->
+      <section class="admin-section" id="section-auditlog">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">管理者セキュリティ操作ログ (Audit Trail)</div>
+              <div class="panel-desc">ログイン、データ編集、CSV取り込み、検証などの操作履歴を時系列で保存しています。</div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="clearAuditBtn">ログ履歴を消去</button>
+          </div>
+          <div class="log-terminal" id="auditLogList">
+            <!-- Dynamic logs -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Error Log Section -->
+      <section class="admin-section" id="section-errorlog">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">システムエラー監視・フォールバック記録</div>
+              <div class="panel-desc">クローラー実行時のWAFブロック検知やネットワークエラーの監視ログです。</div>
+            </div>
+            <span class="badge badge-gold">FALLBACK MONITOR</span>
+          </div>
+          <div class="log-terminal" id="errorLogList">
+            <!-- Dynamic error logs -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. System Health Section -->
+      <section class="admin-section" id="section-systemhealth">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">インフラ構成・月間運営費（OPEX）実査レポート</div>
+              <div class="panel-desc">買収者向けの完全透明なホスティング・アーキテクチャ診断情報です。</div>
+            </div>
+            <span class="badge badge-green">COST: ¥0 / MO</span>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>インフラコンポーネント</th>
+                  <th>採用技術 / プロバイダ</th>
+                  <th>月間利用料金</th>
+                  <th>特徴・耐久性</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>ウェブホスティング</b></td>
+                  <td>Cloudflare Pages (Static Edge)</td>
+                  <td><b style="color:var(--admin-green)">¥0 (無料枠内)</b></td>
+                  <td>無制限帯域幅、世界300都市エッジCDN、99.99%稼働率</td>
+                </tr>
+                <tr>
+                  <td><b>CI/CD 自動更新</b></td>
+                  <td>GitHub Actions (Ubuntu Latest)</td>
+                  <td><b style="color:var(--admin-green)">¥0 (月2,000分枠内)</b></td>
+                  <td>月間消費約40分のみ。完全自動スクレイピング＆プッシュ</td>
+                </tr>
+                <tr>
+                  <td><b>データベース</b></td>
+                  <td>静的オープンデータ (JSON / CSV)</td>
+                  <td><b style="color:var(--admin-green)">¥0 (RDBMS不要)</b></td>
+                  <td>SQLインジェクションリスクゼロ、毎秒数万PV耐性</td>
+                </tr>
+                <tr>
+                  <td><b>SSL / DDoS 防護</b></td>
+                  <td>Cloudflare Universal SSL & WAF</td>
+                  <td><b style="color:var(--admin-green)">¥0 (標準機能)</b></td>
+                  <td>エンタープライズ級DDoS保護、常時HTTPS強制</td>
+                </tr>
+                <tr>
+                  <td><b>独自ドメイン維持費</b></td>
+                  <td>miniloto-navi.com</td>
+                  <td>約 ¥1,800 / 年 (年額)</td>
+                  <td>年1回のドメイン更新費のみが唯一の必須費用</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. SEO Cockpit Section -->
+      <section class="admin-section" id="section-seocockpit">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">SEO資産診断・Google Search Console 実績</div>
+              <div class="panel-desc">直近四半期（2026/9/26〜12/25）の検索流入実績と重要キーワード戦略です。</div>
+            </div>
+            <span class="badge badge-blue">GSC VERIFIED</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">合計表示回数 (3ヶ月)</div>
+              <div class="stat-value">2,048 回</div>
+              <div class="stat-sub">Google オーガニック検索</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-label">合計クリック数</div>
+              <div class="stat-value">50 回</div>
+              <div class="stat-sub">平均CTR: 約 2.44%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">検索エンジン登録URL</div>
+              <div class="stat-value">38 ページ</div>
+              <div class="stat-sub">sitemap.xml 100% カバレッジ</div>
+            </div>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>上位獲得クエリ (検索キーワード)</th>
+                  <th>検索意図・ユーザーニーズ</th>
+                  <th>対応ランディングページ</th>
+                  <th>SEO強化施策</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>ミニロト 仕組み</b></td>
+                  <td>ルール、購入方法、当せん金の決定方式</td>
+                  <td><code>/blog/basics.html</code> ＆ <code>/index.html</code></td>
+                  <td><span class="badge badge-green">最適化済 (H1/H2+FAQ)</span></td>
+                </tr>
+                <tr>
+                  <td><b>ミニロト 分析</b></td>
+                  <td>出目傾向、統計データ、過去全回履歴</td>
+                  <td><code>/index.html</code> (分析エンジン)</td>
+                  <td><span class="badge badge-green">最適化済 (Dataset Schema)</span></td>
+                </tr>
+                <tr>
+                  <td><b>ミニロト 確率</b></td>
+                  <td>1等〜4等の理論確率、当せん難易度</td>
+                  <td><code>/blog/prize-structure.html</code></td>
+                  <td><span class="badge badge-green">最適化済 (理論値1/169,911)</span></td>
+                </tr>
+                <tr>
+                  <td><b>ミニロト ボーナス数字</b></td>
+                  <td>2等判定条件、ボーナス数字の役割</td>
+                  <td><code>/blog/bonus-number-role.html</code></td>
+                  <td><span class="badge badge-green">最適化済 (2等条件解説)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
