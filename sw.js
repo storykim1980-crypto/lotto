@@ -1,5 +1,5 @@
 /* Service Worker for ミニロト分析ナビ PWA */
-const CACHE_NAME = 'miniloto-navi-pwa-v3';
+const CACHE_NAME = 'miniloto-navi-pwa-v4';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -8,6 +8,8 @@ const CORE_ASSETS = [
   '/numbers3.html',
   '/numbers4.html',
   '/assets/tokens.css?v=22',
+  '/assets/quant-engine.css?v=20261228',
+  '/assets/quant-engine.js?v=20261228',
   '/assets/app.css?v=22',
   '/assets/app.js?v=22',
   '/assets/luck.css?v=22',

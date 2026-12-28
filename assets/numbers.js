@@ -11,6 +11,7 @@
   const TOTAL_COMBOS = Math.pow(10, DIGITS);
   const TICKET_PRICE = 200;
   const DATA_URL = `./data/${GAME}.json`;
+  const CFG = { key: GAME, digits: DIGITS };
 
   const state = {
     data: [],
@@ -661,7 +662,7 @@
 
     if (typeof QuantEngine !== "undefined" && state.generated.length) {
       const ds = state.generated[0].split("").map(Number);
-      QuantEngine.renderSoloEVWidget("quantSoloEVMount", ds, CFG.key);
+      QuantEngine.renderSoloEVWidget("quantSoloEVMount", ds, GAME);
     }
 
     container.innerHTML = state.generated.map((numStr, idx) => {
@@ -706,6 +707,7 @@
 
   // 6. Prize Checker
   function renderCheckOptions() {
+    if (!$('checkDraw')) return;
     const sel = $('checkDraw');
     if (!sel || !state.data.length) return;
     const latest = state.data[state.data.length - 1];
@@ -798,6 +800,7 @@
 
   // 7. Print Slip
   function renderPrintSlip() {
+    if (!$('printSlipContainer')) return;
     const card = $('printSlipCard');
     if (!card) return;
     if (!state.printList.length) {
@@ -902,30 +905,42 @@
   function renderQuantModules() {
     if (typeof QuantEngine === "undefined" || !state.data || !state.data.length) return;
     const sampleDigits = (state.generated && state.generated.length) ? state.generated[0].split("").map(Number) : (state.data[state.data.length - 1]?.num?.split("").map(Number) || [1, 9, 8]);
-    QuantEngine.renderSoloEVWidget("quantSoloEVMount", sampleDigits, CFG.key);
+    QuantEngine.renderSoloEVWidget("quantSoloEVMount", sampleDigits, GAME);
   }
 
   function bindEvents() {
+    if (state.eventsBound) return;
+    state.eventsBound = true;
     $('tabbar')?.addEventListener('click', (e) => {
       const b = e.target.closest('.tab');
       if (b) switchScreen(b.dataset.screen);
     });
 
-    $('mobileMenuBtn')?.addEventListener('click', () => {
-      const navEl = document.querySelector('nav.tabs');
-      const mb = $('mobileMenuBtn');
-      if (navEl) {
-        const isOpen = navEl.classList.toggle('open');
-        if (mb) {
-          mb.classList.toggle('open', isOpen);
-          mb.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        }
-      }
-    });
+    const mb = $('mobileMenuBtn'), navEl = document.querySelector('nav.tabs');
+    if (mb && navEl) {
+      const closeMenu = () => { navEl.classList.remove('open'); mb.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); };
+      mb.addEventListener('click', () => {
+        const o = navEl.classList.toggle('open');
+        mb.classList.toggle('open', o);
+        mb.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if (!navEl.classList.contains('open')) return;
+        if (navEl.contains(e.target) || mb.contains(e.target)) return;
+        closeMenu();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navEl.classList.contains('open')) closeMenu();
+      });
+    }
 
     $('openLuckCalendarTileBtn')?.addEventListener('click', () => { if (typeof window.openLuckModal === 'function') window.openLuckModal(); else document.getElementById('openLuckModalBtn')?.click(); });
-    document.querySelectorAll('[data-goto]').forEach(btn => {
-      btn.addEventListener('click', () => switchScreen(btn.dataset.goto));
+    document.body.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-goto]');
+      if (g && g.dataset.goto) {
+        switchScreen(g.dataset.goto);
+        window.scrollTo?.({ top: 0, behavior: 'smooth' });
+      }
     });
 
     $('statsScope')?.addEventListener('change', renderStats);
@@ -987,6 +1002,7 @@
   }
 
   async function boot() {
+    bindEvents();
     let rows = [];
     try {
       const res = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
@@ -996,8 +1012,9 @@
       rows = await loadFallback();
     }
     state.data = rows;
-    bindEvents();
-    if (state.data.length) renderAll();
+    if (state.data.length) {
+      try { renderAll(); } catch (err) { console.error("renderAll error:", err); }
+    }
   }
 
   document.addEventListener('DOMContentLoaded', boot);

@@ -13,6 +13,7 @@
   const TICKET_PRICE = IS_LOTO7 ? 300 : 200;
   const GAME_LABEL = IS_LOTO7 ? 'ロト7' : 'ロト6';
   const DATA_URL = `./data/${GAME}.json`;
+  const CFG = { key: GAME, maxBall: MAX_BALL, ballCount: BALL_COUNT };
 
   const state = {
     data: [],
@@ -731,8 +732,8 @@
     }
 
     if (typeof QuantEngine !== "undefined" && state.generated.length) {
-      QuantEngine.renderSoloEVWidget("quantSoloEVMount", state.generated[0], CFG.key);
-      QuantEngine.render3SigmaWidget("quant3SigmaMount", state.generated[0], state.data, CFG.maxBall);
+      QuantEngine.renderSoloEVWidget("quantSoloEVMount", state.generated[0], GAME);
+      QuantEngine.render3SigmaWidget("quant3SigmaMount", state.generated[0], state.data, MAX_BALL);
     }
 
     container.innerHTML = state.generated.map((nums, idx) => {
@@ -858,6 +859,7 @@
 
   // 7. Check Ticket Logic
   function renderCheckOptions() {
+    if (!$('checkDraw')) return;
     const sel = $('checkDraw');
     if (!sel || !state.data.length) return;
     const latest = state.data[state.data.length - 1];
@@ -938,6 +940,7 @@
 
   // 8. Print Mark Slip
   function renderPrintSlip() {
+    if (!$('printSlipContainer')) return;
     const card = $('printSlipCard');
     if (!card) return;
     if (!state.printList.length) {
@@ -1045,8 +1048,8 @@
 
   function renderQuantModules() {
     if (typeof QuantEngine === "undefined" || !state.data || !state.data.length) return;
-    const maxBall = CFG.maxBall;
-    const gameType = CFG.key;
+    const maxBall = MAX_BALL;
+    const gameType = GAME;
     QuantEngine.renderMultiFactorWidget("quantDashboardMount", state.data, maxBall);
     QuantEngine.renderBayesWidget("quantBayesMount", state.data, maxBall);
     const sample = (state.generated && state.generated.length) ? state.generated[0] : (state.data[state.data.length - 1]?.nums || [1, 10, 20, 30, 40, 42]);
@@ -1055,26 +1058,38 @@
   }
 
   function bindEvents() {
+    if (state.eventsBound) return;
+    state.eventsBound = true;
     $('tabbar')?.addEventListener('click', (e) => {
       const b = e.target.closest('.tab');
       if (b) switchScreen(b.dataset.screen);
     });
 
-    $('mobileMenuBtn')?.addEventListener('click', () => {
-      const navEl = document.querySelector('nav.tabs');
-      const mb = $('mobileMenuBtn');
-      if (navEl) {
-        const isOpen = navEl.classList.toggle('open');
-        if (mb) {
-          mb.classList.toggle('open', isOpen);
-          mb.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        }
-      }
-    });
+    const mb = $('mobileMenuBtn'), navEl = document.querySelector('nav.tabs');
+    if (mb && navEl) {
+      const closeMenu = () => { navEl.classList.remove('open'); mb.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); };
+      mb.addEventListener('click', () => {
+        const o = navEl.classList.toggle('open');
+        mb.classList.toggle('open', o);
+        mb.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if (!navEl.classList.contains('open')) return;
+        if (navEl.contains(e.target) || mb.contains(e.target)) return;
+        closeMenu();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navEl.classList.contains('open')) closeMenu();
+      });
+    }
 
     $('openLuckCalendarTileBtn')?.addEventListener('click', () => { if (typeof window.openLuckModal === 'function') window.openLuckModal(); else document.getElementById('openLuckModalBtn')?.click(); });
-    document.querySelectorAll('[data-goto]').forEach(btn => {
-      btn.addEventListener('click', () => switchScreen(btn.dataset.goto));
+    document.body.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-goto]');
+      if (g && g.dataset.goto) {
+        switchScreen(g.dataset.goto);
+        window.scrollTo?.({ top: 0, behavior: 'smooth' });
+      }
     });
 
     $('statsScope')?.addEventListener('change', renderStats);
@@ -1142,6 +1157,7 @@
   }
 
   async function boot() {
+    bindEvents();
     let rows = [];
     try {
       const res = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
@@ -1151,8 +1167,9 @@
       rows = await loadFallback();
     }
     state.data = rows;
-    bindEvents();
-    if (state.data.length) renderAll();
+    if (state.data.length) {
+      try { renderAll(); } catch (err) { console.error("renderAll error:", err); }
+    }
   }
 
   document.addEventListener('DOMContentLoaded', boot);

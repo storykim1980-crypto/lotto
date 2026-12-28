@@ -215,15 +215,15 @@
       `;
       document.body.appendChild(modal);
 
-      modal.querySelector('.luck-modal-close').addEventListener('click', () => modal.classList.remove('open'));
+      modal.querySelector('.luck-modal-close')?.addEventListener('click', () => modal.classList.remove('open'));
       modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
 
-      document.getElementById('calPrevMonth').addEventListener('click', () => {
+      document.getElementById('calPrevMonth')?.addEventListener('click', () => {
         activeCalendarMonth--;
         if (activeCalendarMonth < 0) { activeCalendarMonth = 11; activeCalendarYear--; }
         renderCalendarBody();
       });
-      document.getElementById('calNextMonth').addEventListener('click', () => {
+      document.getElementById('calNextMonth')?.addEventListener('click', () => {
         activeCalendarMonth++;
         if (activeCalendarMonth > 11) { activeCalendarMonth = 0; activeCalendarYear++; }
         renderCalendarBody();

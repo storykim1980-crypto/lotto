@@ -188,10 +188,10 @@
     <button class="tab" role="tab" aria-selected="false" data-screen="pattern"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>パターン分析</button>
     <button class="tab" role="tab" aria-selected="false" data-screen="advanced"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>バックテスト</button>
     <button class="tab" role="tab" aria-selected="false" data-screen="predict"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>数字生成</button>
-    <button class="tab" role="tab" aria-selected="false" data-screen="check"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>当せん確認</button>
+    
     <button class="tab" role="tab" aria-selected="false" data-screen="data"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>過去データ</button>
     <button class="tab" role="tab" aria-selected="false" data-screen="rules"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>ルール・申込タイプ</button>
-    <button class="tab" role="tab" aria-selected="false" data-screen="print"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>印刷控え</button>
+    
   </div>
 </nav>
 <!-- Boat Race Style Official Headline Ticker -->
@@ -215,7 +215,7 @@
             <button class="btn gold" data-goto="predict">条件付き数字生成 →</button>
             <button class="btn hero-glass" data-goto="advanced">バックテストで検証</button>
             <button class="btn hero-glass" data-goto="pattern">パターン分析</button>
-            <button class="btn hero-glass" data-goto="check">当せん確認</button>
+            <button class="btn hero-glass" data-goto="stats">桁別ヒートマップ</button>
           </div>
         </div>
         <div class="hero-spotlight-panel" aria-label="収録データと検証基準">
@@ -283,11 +283,11 @@
           </div>
           <span class="boat-nav-arrow">›</span>
         </button>
-        <button type="button" class="boat-nav-tile" data-goto="check">
-          <span class="boat-nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+        <button type="button" class="boat-nav-tile" data-goto="rules">
+          <span class="boat-nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
           <div class="boat-nav-body">
-            <b>全回 当選確認</b>
-            <span>ストレート/ボックス即時判定</span>
+            <b>申込タイプ・配当ルール</b>
+            <span>ストレート・ボックス・セット配当</span>
           </div>
           <span class="boat-nav-arrow">›</span>
         </button>
@@ -299,10 +299,10 @@
           </div>
           <span class="boat-nav-arrow">›</span>
         </button>
-        <button type="button" class="boat-nav-tile" data-goto="print">
+        <button type="button" class="boat-nav-tile" data-goto="data">
           <span class="boat-nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>
           <div class="boat-nav-body">
-            <b>マークシート控え</b>
+            <b>過去全回データ一覧</b>
             <span>売り場提出用控え・A4印刷</span>
           </div>
           <span class="boat-nav-arrow">›</span>
@@ -547,53 +547,7 @@
   </section>
 
   <!-- 6. Prize Checker Screen -->
-  <section class="screen" id="screen-check">
-    <div class="pro-banner pb">
-      <div class="pb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-      <div class="pb-body">
-        <strong>当せん確認・申込タイプ別自動判定</strong>
-        <p>購入した数字と申込タイプ（ストレート/ボックス/セット/ミニ）を指定して、当選金と等級を一括判定します。</p>
-      </div>
-    </div>
-
-    <div class="grid cols-2" style="margin-bottom:16px">
-      <div class="card">
-        <h3>照合対象の抽せん回</h3>
-        <select id="checkDraw" class="select" style="margin-bottom:10px"></select>
-        <div>
-          <label>または回号を直接指定（例: 5000）</label>
-          <input id="checkDrawInput" class="input mono" placeholder="回号番号" />
-        </div>
-        <div id="checkTargetBox" style="margin-top:14px"></div>
-      </div>
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-          <h3>購入数字入力（1行1口）</h3>
-          <button type="button" class="btn ghost" id="checkSampleBtn" style="font-size:11.5px;padding:4px 8px">最新数字を試す</button>
-        </div>
-        <div style="margin-bottom:8px">
-          <label>申込タイプ</label>
-          <select id="checkBetType" class="select">
-            <option value="straight" selected>ストレート</option>
-            <option value="box">ボックス</option>
-            <option value="set">セット</option>
-            
-          </select>
-        </div>
-        <textarea id="checkInput" class="input mono" rows="4" placeholder="例: 1234&#10;5678"></textarea>
-        <div style="text-align:right;margin-top:10px">
-          <button type="button" class="btn gold" id="checkBtn">当せんを確認する</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>当せん判定結果</h3>
-      <div id="checkResultBox">
-        <p class="muted">上のフォームから「当せんを確認する」を押してください。</p>
-      </div>
-    </div>
-  </section>
+  
 
   <!-- 7. Historical Data Screen -->
   <section class="screen" id="screen-data">
@@ -685,17 +639,7 @@
   </section>
 
   <!-- 9. Printable Mark Slip Screen -->
-  <section class="screen" id="screen-print">
-    <div class="pro-banner pb">
-      <div class="pb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
-      <div class="pb-body">
-        <strong>マークシート購入控え＆印刷</strong>
-        <p>生成した数字を一覧で確認し、印刷用シートとしてそのまま印刷できます。</p>
-      </div>
-    </div>
-
-    <div class="marksheet-card" id="printSlipCard"></div>
-  </section>
+  
 </main>
 
 <div class="official-notice no-print"><div class="wrap official-notice-inner"><div><b>非公式の統計ツール</b><span> 当選を保証しません。購入・換金前には公式発表をご確認ください。</span></div><a class="official-link" href="https://www.mizuhobank.co.jp/takarakuji/check/numbers/numbers4/index.html" target="_blank" rel="noopener noreferrer">公式発表を確認（みずほ銀行）</a></div></div>
