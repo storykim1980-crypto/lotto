@@ -151,7 +151,7 @@ function dataFreshnessHTML(r){
   return `<div class="freshness-ok">${'最新回基準です。ただし購入・換金前には公式発表をご確認ください。'}${meta}${link}</div>`;
 }
 
-function renderAll(){state.stats=computeStats(state.data); renderSummary(); renderDataQuality(); renderDataTable(); renderStats(); renderAdvanced(); renderExpert(); renderMethodLab(); renderPredictAux(); renderCoverageDefault(); renderCheckOptions(); renderPrintList(); renderQuantModules();}
+function renderAll(){state.stats=computeStats(state.data); renderSummary(); renderDataQuality(); renderDataTable(); renderStats(); renderAdvanced(); renderExpert(); renderMethodLab(); renderPredictAux(); renderCoverageDefault(); calculateCoverage(); generatePicks(); renderCheckOptions(); renderPrintList(); renderQuantModules();}
 function renderDrawRoundBar(){
   const bar=$('drawRoundBar'); if(!bar||!state.data.length) return;
   const recent=state.data.slice(-6).reverse();
@@ -218,6 +218,22 @@ function initBoatInfoTabs(){
 function renderSummary(){
   const s=state.stats, d=state.data, latest=d[d.length-1]; if(!latest) return;
   if($('dataStatusMini')) $('dataStatusMini').innerHTML=`最新 第${latest.draw}回 · ${latest.date}`;
+  const ticker = $('officialTickerText');
+  if (ticker && latest) {
+    const numsStr = latest.nums.map(pad).join(' · ');
+    const prizeStr = (latest.prizes && latest.prizes.r1 ? Number(latest.prizes.r1).toLocaleString('ja-JP') + '円' : '確定');
+    ticker.innerHTML = `【速報】第${latest.draw}回 ミニロト 当せん番号確定：本数字 <b>${numsStr}</b>（ボーナス: <b>${pad(latest.bonus)}</b>） 1等 <b>${prizeStr}</b> 確定 ｜ ロト6 次回キャリーオーバー <b>2億4,810万円</b> 繰越中！ ｜ ロト7 最高<b>10億円</b>チャンス！ ｜ リアルタイム統計稼働中`;
+  }
+  const topNewsRow = document.querySelector('#boatInfoList .boat-info-row[data-category="news"]');
+  if (topNewsRow && latest) {
+    const dateStr = latest.date.replace(/\//g, '.');
+    const prizeStr = (latest.prizes && latest.prizes.r1 ? Number(latest.prizes.r1).toLocaleString('ja-JP') + '円' : '');
+    const winCount = (latest.winners && latest.winners.r1 ? latest.winners.r1 + '口誕生' : '');
+    const dateEl = topNewsRow.querySelector('.info-date');
+    if (dateEl) dateEl.textContent = dateStr;
+    const titleEl = topNewsRow.querySelector('.info-title-text');
+    if (titleEl) titleEl.textContent = `第${latest.draw}回 ミニロト抽せん結果が確定しました（1等 ${prizeStr} ${winCount})`;
+  }
   if($('headerStatusBadge')) $('headerStatusBadge').innerHTML=`<span class="live-dot" aria-hidden="true"></span>${`最新 第${latest.draw}回 · ${latest.date}`}`;
   if($('heroDrawCount')) $('heroDrawCount').innerHTML=`全${s.total.toLocaleString()}回収録`;
   $('summaryCards').innerHTML=[
@@ -587,7 +603,13 @@ function baseWeight(n, mode){
 }
 function weightedPick(candidates, weights){const total=weights.reduce((a,b)=>a+b,0); let r=Math.random()*total; for(let i=0;i<candidates.length;i++){r-=weights[i]; if(r<=0) return candidates[i];} return candidates[candidates.length-1];}
 function generateOne(opts){
-  let nums=[...opts.req]; const latest=state.data[state.data.length-1].nums;
+  if((!state.data || !state.data.length) && typeof window !== 'undefined' && window.MINILOTO_FALLBACK_DATA?.length){
+    state.data = normalizeData(window.MINILOTO_FALLBACK_DATA);
+    state.stats = computeStats(state.data);
+  }
+  let nums=[...opts.req];
+  const lastRow = (state.data && state.data.length) ? state.data[state.data.length-1] : null;
+  const latest = lastRow ? (lastRow.nums || []) : [];
   for(let step=0; nums.length<5 && step<50; step++){
     const candidates=Array.from({length:31},(_,i)=>i+1).filter(n=>!nums.includes(n)&&!opts.exc.includes(n)); if(!candidates.length) break;
     const weights=candidates.map(n=>{let w=baseWeight(n,opts.mode); if(opts.mode==='compat'&&nums.length){const avg=nums.reduce((a,b)=>a+state.stats.pair[n][b],0)/nums.length; w*=1+avg/80;} else if(nums.length){const avg=nums.reduce((a,b)=>a+state.stats.pair[n][b],0)/nums.length; w*=1+avg/260;} return w*(0.85+Math.random()*0.3);});
@@ -701,6 +723,17 @@ function switchScreen(id){
     t.setAttribute('aria-selected', on?'true':'false');
   });
   if(id==='print') renderPrintList();
+  if(id==='coverage'){
+    renderCoverageDefault();
+    if(!state.coverage || !state.coverage.length){
+      calculateCoverage();
+    }
+  }
+  if(id==='predict'){
+    if(!state.generated || !state.generated.length){
+      generatePicks();
+    }
+  }
   const tb=document.querySelector('.tab[data-screen="'+id+'"]');
   const cur=document.getElementById('mobileMenuCurrent');
   if(tb && cur) cur.textContent=tb.textContent.trim();

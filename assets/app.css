@@ -1487,15 +1487,15 @@ label {
 
 .fab-help {
   position: fixed;
-  right: 18px;
-  bottom: calc(74px + env(safe-area-inset-bottom));
+  right: 20px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
   z-index: 45;
-  border: 1px solid rgba(242, 192, 65, 0.45);
-  border-radius: var(--radius-pill);
-  padding: 10px 15px;
-  background: var(--navy);
+  border: 1.5px solid rgba(242, 192, 65, 0.45);
+  border-radius: 8px;
+  padding: 6px 12px;
+  background: linear-gradient(180deg, #0a2240 0%, #061528 100%);
   color: var(--gold-bright);
-  font-size: 12.5px;
+  font-size: 11px;
   font-weight: 800;
   box-shadow: var(--shadow-navy);
   cursor: pointer;
@@ -1548,7 +1548,7 @@ label {
   .mark-grid { grid-template-columns: repeat(16, 1fr); }
   .official-notice-inner { display: block; }
   .official-link { margin-top: 8px; width: 100%; }
-  .fab-help { right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 8px 13px; font-size: 12px; }
+  .fab-help { right: 14px; bottom: calc(76px + env(safe-area-inset-bottom)); padding: 5px 10px; font-size: 10.5px; }
   .toast { bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
 
@@ -2282,11 +2282,11 @@ html, body { overflow-x: clip; }
 /* Redesigned Floating Boat Race Page-Top Pill */
 .scroll-top-btn {
   position: fixed;
-  right: 18px;
-  bottom: calc(108px + env(safe-area-inset-bottom));
+  right: 20px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
   z-index: 44;
   width: 48px;
-  height: 56px;
+  height: 54px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2331,7 +2331,7 @@ html, body { overflow-x: clip; }
   .weekly-schedule-grid { grid-template-columns: repeat(4, 1fr); }
   .weekly-schedule-grid .schedule-day-col:nth-child(n+5) { grid-column: span 1; }
   .boat-info-header, .boat-schedule-header { padding: 12px 14px; }
-  .scroll-top-btn { right: 12px; bottom: calc(60px + env(safe-area-inset-bottom)); width: 42px; height: 50px; }
+  .scroll-top-btn { right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 42px; height: 48px; }
   .scroll-top-btn .pt-text { font-size: 9px; }
 }
 @media (max-width: 480px) {
@@ -2366,7 +2366,7 @@ html, body { overflow-x: clip; }
   .tools > div { width: 100%; }
   .tools .input, .tools .select { width: 100% !important; max-width: 100%; }
   .btn { white-space: normal; text-align: center; min-height: 42px; }
-  .scroll-top-btn { right: 12px; bottom: calc(60px + env(safe-area-inset-bottom)); width: 40px; height: 40px; }
+  .scroll-top-btn { right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 42px; height: 48px; }
 }
 @media (max-width: 480px) {
   .form-grid { grid-template-columns: 1fr; gap: 10px; }

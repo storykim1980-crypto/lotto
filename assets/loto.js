@@ -276,6 +276,14 @@
 
     const badge = $('headerStatusBadge');
     if (badge) badge.innerHTML = `<span class="live-dot" aria-hidden="true"></span>最新 第${latest.draw}回更新済`;
+    const ticker = $('officialTickerText');
+    if (ticker && latest) {
+      const numsStr = latest.nums.map(n => String(n).padStart(2, '0')).join(' · ');
+      const boArr = Array.isArray(latest.bonus) ? latest.bonus : (latest.bonus != null ? [latest.bonus] : []);
+      const boStr = boArr.map(n => String(n).padStart(2, '0')).join(' · ');
+      const coStr = latest.carryover ? `次回キャリーオーバー <b>${Number(latest.carryover).toLocaleString('ja-JP')}円</b> 繰越中！` : 'キャリーオーバーなし';
+      ticker.innerHTML = `【速報】第${latest.draw}回 ${CFG.label} 本数字 <b>${numsStr}</b>（ボーナス: <b>${boStr}</b>） ｜ ${coStr} ｜ 毎週${CFG.schedule || '定期'}20時更新`;
+    }
 
     const hdc = $('heroDrawCount');
     if (hdc) hdc.textContent = `全${state.data.length.toLocaleString('ja-JP')}回収録`;
@@ -1032,7 +1040,16 @@
     }
     if (id === 'advanced') runBacktest();
     if (id === 'expert') renderExpert();
-    if (id === 'coverage') { renderCoverageBoard(); syncCoverageCount(); }
+    if (id === 'coverage') {
+      renderCoverageBoard();
+      syncCoverageCount();
+      if (state.coveragePool.size === 0 && state.stats && state.stats.hotSorted) {
+        state.coveragePool = new Set(state.stats.hotSorted.slice(0, BALL_COUNT + 4));
+        renderCoverageBoard();
+        syncCoverageCount();
+        runCoverageWheel();
+      }
+    }
     if (id === 'print') renderPrintSlip();
   }
 

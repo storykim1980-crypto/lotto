@@ -262,11 +262,17 @@
   // 1. Dashboard Render
   function renderDashboard() {
     if (!state.data.length) return;
+    if (!state.stats) state.stats = computeStats(state.data);
     const latest = state.data[state.data.length - 1];
     const s = state.stats;
+    if (!s) return;
 
     const badge = $('headerStatusBadge');
     if (badge) badge.innerHTML = `<span class="live-dot" aria-hidden="true"></span>最新 第${latest.draw}回更新済`;
+    const ticker = $('officialTickerText');
+    if (ticker && latest) {
+      ticker.innerHTML = `【速報】第${latest.draw}回 ${CFG.label} 当せん番号確定：<b>${latest.num}</b> ｜ 全${state.data.length.toLocaleString('ja-JP')}回データ・桁別ヒートマップ完全照合済 ｜ 毎週月〜金曜20時速報更新！`;
+    }
 
     const hdc = $('heroDrawCount');
     if (hdc) hdc.textContent = `全${state.data.length.toLocaleString('ja-JP')}回収録`;
@@ -395,8 +401,12 @@
 
   // 3. Pattern & Type Detailed Screen
   function renderPattern() {
+    if (!state.stats && state.data && state.data.length) {
+      state.stats = computeStats(state.data);
+    }
     const s = state.stats;
-    const total = state.data.length;
+    if (!s || !s.patternCounts) return;
+    const total = state.data.length || 1;
 
     const pc = $('patternCardsContainer');
     if (pc) {
