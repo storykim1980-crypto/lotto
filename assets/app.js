@@ -623,7 +623,17 @@ function generateOne(opts){
   const overlap=nums.filter(n=>latest.includes(n)).length; if(overlap>opts.maxLatestOverlap) return null;
   return nums;
 }
-function scoreCombo(nums){const s=state.stats; const indiv=nums.reduce((a,n)=>a+s.score[n],0); let p=0,c=0; for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){p+=s.pair[nums[i]][nums[j]];c++;} const pairAvg=p/(c||1); const sumScore=1/(1+Math.abs(sum(nums)-s.avgSum)/28); const oddScore=[2,3].includes(oddCount(nums))?1:.72; return indiv*10 + pairAvg*.16 + sumScore*9 + oddScore*5;}
+function scoreCombo(nums){
+  const s=state.stats;
+  if(!s || !s.score || !s.pair) return 50;
+  const indiv=nums.reduce((a,n)=>a+(s.score[n]||0),0);
+  let p=0,c=0;
+  for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){p+=(s.pair[nums[i]]?.[nums[j]]||0);c++;}
+  const pairAvg=p/(c||1);
+  const sumScore=1/(1+Math.abs(sum(nums)-(s.avgSum||80))/28);
+  const oddScore=[2,3].includes(oddCount(nums))?1:.72;
+  return indiv*10 + pairAvg*.16 + sumScore*9 + oddScore*5;
+}
 function comboTags(nums){const z=[nums.filter(n=>n<=10).length,nums.filter(n=>n>=11&&n<=20).length,nums.filter(n=>n>=21).length].join('-'); return [`Σ ${sum(nums)}`, `${'奇偶'} ${oddCount(nums)}:${5-oddCount(nums)}`, `${'ゾーン'} ${z}`, `${'連番'} ${countConsecutivePairs(nums)}`, `${'下1桁最大'} ${maxLastDigitCount(nums)}`]}
 function comboReasons(nums){
   const latest=state.data[state.data.length-1], out=[];
@@ -670,10 +680,49 @@ function renderPredictAux(){
 }
 
 function combinations(arr,k){const res=[]; const rec=(start,cur)=>{if(cur.length===k){res.push(cur.slice());return;} for(let i=start;i<=arr.length-(k-cur.length);i++){cur.push(arr[i]);rec(i+1,cur);cur.pop();}}; rec(0,[]); return res;}
-function renderCoverageDefault(){ if(!$('coveragePool').value){const top=rankNums((a,b)=>state.stats.score[b]-state.stats.score[a]).slice(0,10); $('coveragePool').value=top.map(pad).join(' ');} }
-function autoPool(){const size=Math.max(7,Math.min(16,Number($('autoPoolSize').value||10))); const top=rankNums((a,b)=>state.stats.score[b]-state.stats.score[a]).slice(0,size); $('coveragePool').value=top.map(pad).join(' ');}
+function renderCoverageDefault(){
+  if(!$('coveragePool')) return;
+  if(!$('coveragePool').value){
+    if((!state.data || !state.data.length) && typeof window !== 'undefined' && window.MINILOTO_FALLBACK_DATA?.length){
+      state.data = normalizeData(window.MINILOTO_FALLBACK_DATA);
+      state.stats = computeStats(state.data);
+    }
+    if(state.data && state.data.length && (!state.stats || !state.stats.score)){
+      state.stats = computeStats(state.data);
+    }
+    if(state.stats && state.stats.score){
+      const top=rankNums((a,b)=>(state.stats.score[b]||0)-(state.stats.score[a]||0)).slice(0,10);
+      $('coveragePool').value=top.map(pad).join(' ');
+    } else {
+      $('coveragePool').value='01 03 06 11 14 17 20 23 29 31';
+    }
+  }
+}
+function autoPool(){
+  if(!$('coveragePool')) return;
+  const size=Math.max(7,Math.min(16,Number($('autoPoolSize')?.value||10)));
+  if((!state.data || !state.data.length) && typeof window !== 'undefined' && window.MINILOTO_FALLBACK_DATA?.length){
+    state.data = normalizeData(window.MINILOTO_FALLBACK_DATA);
+    state.stats = computeStats(state.data);
+  }
+  if(state.data && state.data.length && (!state.stats || !state.stats.score)){
+    state.stats = computeStats(state.data);
+  }
+  if(state.stats?.score){
+    const top=rankNums((a,b)=>(state.stats.score[b]||0)-(state.stats.score[a]||0)).slice(0,size);
+    $('coveragePool').value=top.map(pad).join(' ');
+  }
+}
 function calculateCoverage(){
-  const pool=uniqueSorted(parseNumberList($('coveragePool').value)); const budget=Math.max(1,Math.min(200,Number($('coverageBudget').value||20))); const k=Number($('coverageK').value||3);
+  if(!$('coveragePool')) return;
+  if((!state.data || !state.data.length) && typeof window !== 'undefined' && window.MINILOTO_FALLBACK_DATA?.length){
+    state.data = normalizeData(window.MINILOTO_FALLBACK_DATA);
+    state.stats = computeStats(state.data);
+  }
+  if(state.data && state.data.length && (!state.stats || !state.stats.score)){
+    state.stats = computeStats(state.data);
+  }
+  const pool=uniqueSorted(parseNumberList($('coveragePool').value)); const budget=Math.max(1,Math.min(200,Number($('coverageBudget')?.value||20))); const k=Number($('coverageK')?.value||3);
   if(pool.length<5||pool.length>16){toast('候補プールは5〜16個で入力してください。',4000); return;}
   const tickets=combinations(pool,5); const universe=combinations(pool,k).map(comboKey); const uncovered=new Set(universe); const result=[]; const ticketSubs=new Map();
   tickets.forEach(t=>ticketSubs.set(comboKey(t), combinations(t,k).map(comboKey)));
@@ -684,8 +733,8 @@ function calculateCoverage(){
     if(bestIdx<0||bestGain<=0) break; const [best]=available.splice(bestIdx,1); result.push({nums:best,score:scoreCombo(best),gain:bestGain}); ticketSubs.get(comboKey(best)).forEach(x=>uncovered.delete(x));
   }
   state.coverage=result; const covered=universe.length-uncovered.size; const pct=universe.length?covered/universe.length*100:0; const eff=result.length?(covered/result.length).toFixed(1):'0';
-  $('coverageSummary').innerHTML=`<div class="stat-card"><div class="label">${'候補プール'}</div><div style="margin-top:8px">${fmt(pool)}</div><div class="value">${pct.toFixed(1)}%</div><div class="sub">${`${k}個組 ${covered}/${universe.length} カバー · ${result.length}口 · 効率 ${eff}/口`}</div></div>`;
-  $('coverageList').innerHTML=result.map((r,i)=>`<div class="pick-card"><div><div class="small muted">#${i+1} · gain ${r.gain}</div>${fmt(r.nums)}</div><div class="pick-meta"><span class="score">${r.score.toFixed(1)}</span>${comboTags(r.nums).map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`).join('') || `<p class="muted">${'結果なし'}</p>`;
+  if($('coverageSummary')) $('coverageSummary').innerHTML=`<div class="stat-card"><div class="label">${'候補プール'}</div><div style="margin-top:8px">${fmt(pool)}</div><div class="value">${pct.toFixed(1)}%</div><div class="sub">${`${k}個組 ${covered}/${universe.length} カバー · ${result.length}口 · 効率 ${eff}/口`}</div></div>`;
+  if($('coverageList')) $('coverageList').innerHTML=result.map((r,i)=>`<div class="pick-card"><div><div class="small muted">#${i+1} · gain ${r.gain}</div>${fmt(r.nums)}</div><div class="pick-meta"><span class="score">${r.score.toFixed(1)}</span>${comboTags(r.nums).map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`).join('') || `<p class="muted">${'結果なし'}</p>`;
 }
 
 function renderCheckOptions(){
@@ -739,6 +788,18 @@ function switchScreen(id){
   if(tb && cur) cur.textContent=tb.textContent.trim();
   const navEl=document.querySelector('nav.tabs'),mb=document.getElementById('mobileMenuBtn');
   if(navEl&&navEl.classList.contains('open')){navEl.classList.remove('open'); if(mb){mb.classList.remove('open'); mb.setAttribute('aria-expanded','false');}}
+
+  // Auto-scroll directly to active screen card
+  if(id==='dashboard'){
+    window.scrollTo?.({ top: 0, behavior: 'smooth' });
+  } else {
+    const mainEl = document.getElementById('mainContent');
+    const target = document.getElementById('screen-' + id);
+    if(mainEl || target){
+      const offset = Math.max(0, (mainEl ? mainEl.offsetTop : target.offsetTop) - 12);
+      window.scrollTo?.({ top: offset, behavior: 'smooth' });
+    }
+  }
 }
 (function(){
   const mb=document.getElementById('mobileMenuBtn'),navEl=document.querySelector('nav.tabs');
@@ -755,7 +816,7 @@ function switchScreen(id){
 function bindEvents(){
   $('dashCsvBtn')?.addEventListener('click',()=>exportCSV()); $('dashJsonBtn')?.addEventListener('click',()=>exportJSON()); $('printBtn')?.addEventListener('click',()=>window.print()); $('doPrintBtn')?.addEventListener('click',()=>window.print());
   $('tabbar')?.addEventListener('click',e=>{const b=e.target.closest('.tab'); if(b) switchScreen(b.dataset.screen)});
-  document.body.addEventListener('click',e=>{const g=e.target.closest('[data-goto]'); if(g){switchScreen(g.dataset.goto); window.scrollTo?.(0,0);}});
+  document.body.addEventListener('click',e=>{const g=e.target.closest('[data-goto]'); if(g){switchScreen(g.dataset.goto);}});
   $('dataSearch')?.addEventListener('input',renderDataTable); $('dataLimit')?.addEventListener('change',renderDataTable);
   $('rankSort')?.addEventListener('change',renderRanking); $('rerankBtn')?.addEventListener('click',renderRanking); $('statsWindow')?.addEventListener('change',renderStats); $('compatNumber')?.addEventListener('change',renderCompat); $('compatLimit')?.addEventListener('change',renderCompat); $('timelineBtn')?.addEventListener('click',renderTimeline); $('timelineNumber')?.addEventListener('change',renderTimeline);
   $('modelWindow')?.addEventListener('change',renderProbabilityModel); $('heatmapWindow')?.addEventListener('change',renderHeatmap); $('networkEdges')?.addEventListener('change',renderNetwork); $('patternWindow')?.addEventListener('change',renderPatternDetector); $('followBase')?.addEventListener('change',renderFollowAnalysis); $('intervalNumber')?.addEventListener('change',renderIntervalHistogram); $('balanceCheckBtn')?.addEventListener('click',()=>renderBalanceCheck(true)); $('loadGeneratedBalanceBtn')?.addEventListener('click',()=>{ $('balanceInput').value=state.generated.map(p=>p.nums.map(pad).join(' ')).join('\n'); renderBalanceCheck(true); }); $('analyzeComboBtn')?.addEventListener('click',analyzeCombo); $('comboLatestBtn')?.addEventListener('click',()=>{const l=state.data[state.data.length-1]; $('comboAnalyzerInput').value=l.nums.map(pad).join(' '); analyzeCombo();}); $('runBacktestBtn')?.addEventListener('click',runBacktest); $('runElimBtn')?.addEventListener('click',renderSmartEliminator); ['elimMinScore','elimMinAbsence','elimMaxAbsence','elimBadDigits','elimExcludeLatest'].forEach(id=>$(id)?.addEventListener(id==='elimExcludeLatest'?'change':'input',renderSmartEliminator)); $('elimToCoverageBtn')?.addEventListener('click',()=>{if(state.elimPool?.length){$('coveragePool').value=state.elimPool.map(pad).join(' '); switchScreen('coverage'); toast('カバレッジ候補プールに反映しました。');}}); $('elimToPredictBtn')?.addEventListener('click',()=>{const pool=new Set(state.elimPool||[]); const excluded=Array.from({length:31},(_,i)=>i+1).filter(n=>!pool.has(n)); $('excludedNums').value=excluded.map(pad).join(' '); state.board={}; excluded.forEach(n=>state.board[n]=2); renderPredictNumberBoard(); switchScreen('predict'); toast('クイックピック除外条件に反映しました。');}); $('runSimBtn')?.addEventListener('click',runSimulation);

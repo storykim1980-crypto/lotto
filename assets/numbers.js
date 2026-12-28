@@ -900,6 +900,17 @@
     if (id === 'pattern') renderPattern();
     if (id === 'advanced') runBacktest();
     if (id === 'print') renderPrintSlip();
+
+    if (id === 'dashboard') {
+      window.scrollTo?.({ top: 0, behavior: 'smooth' });
+    } else {
+      const mainEl = document.getElementById('mainContent');
+      const target = document.getElementById('screen-' + id);
+      if (mainEl || target) {
+        const offset = Math.max(0, (mainEl ? mainEl.offsetTop : target.offsetTop) - 12);
+        window.scrollTo?.({ top: offset, behavior: 'smooth' });
+      }
+    }
   }
 
   function renderAll() {
@@ -949,7 +960,6 @@
       const g = e.target.closest('[data-goto]');
       if (g && g.dataset.goto) {
         switchScreen(g.dataset.goto);
-        window.scrollTo?.({ top: 0, behavior: 'smooth' });
       }
     });
 
