@@ -1,0 +1,431 @@
+/**
+ * quant-engine.css — High-End Quantitative Analytics UI Styling
+ * Theme: Luxury Navy (#0b132b / #1c2541) & Champagne Gold (#d4af37 / #f1c40f)
+ */
+
+.quant-section {
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+.quant-card {
+  background: linear-gradient(135deg, rgba(28, 37, 65, 0.95), rgba(11, 19, 43, 0.98));
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.quant-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #d4af37, #f39c12, #d4af37);
+}
+
+.quant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.quant-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #f1c40f;
+  letter-spacing: 0.5px;
+}
+
+.quant-title svg {
+  width: 22px;
+  height: 22px;
+  color: #d4af37;
+  flex-shrink: 0;
+}
+
+.quant-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.quant-badge.gold {
+  background: rgba(212, 175, 55, 0.2);
+  color: #f1c40f;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+}
+
+.quant-badge.green {
+  background: rgba(46, 204, 113, 0.2);
+  color: #2ecc71;
+  border: 1px solid rgba(46, 204, 113, 0.5);
+}
+
+.quant-badge.red {
+  background: rgba(231, 76, 60, 0.2);
+  color: #e74c3c;
+  border: 1px solid rgba(231, 76, 60, 0.5);
+}
+
+.quant-desc {
+  font-size: 13px;
+  color: #a0aec0;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+/* Solo EV Gauge & Stats */
+.ev-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.ev-stat-box {
+  background: rgba(11, 19, 43, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.ev-stat-val {
+  font-size: 26px;
+  font-weight: 900;
+  color: #f1c40f;
+  font-family: 'JetBrains Mono', monospace, sans-serif;
+}
+
+.ev-stat-label {
+  font-size: 11px;
+  color: #8c9ba5;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+/* 3-Sigma Diagnostic Box */
+.diag-result-banner {
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.diag-result-banner.optimal {
+  background: rgba(46, 204, 113, 0.15);
+  border: 1px solid rgba(46, 204, 113, 0.4);
+  color: #2ecc71;
+}
+
+.diag-result-banner.dead {
+  background: rgba(231, 76, 60, 0.15);
+  border: 1px solid rgba(231, 76, 60, 0.4);
+  color: #e74c3c;
+}
+
+.diag-result-banner.caution {
+  background: rgba(243, 156, 18, 0.15);
+  border: 1px solid rgba(243, 156, 18, 0.4);
+  color: #f39c12;
+}
+
+.diag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.diag-item {
+  background: rgba(11, 19, 43, 0.6);
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.diag-item-val {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.diag-item-label {
+  font-size: 11px;
+  color: #718096;
+}
+
+/* Bayesian Transition Matrix */
+.bayes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.bayes-box {
+  background: rgba(11, 19, 43, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.bayes-box-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f1c40f;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bayes-candidate-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bayes-candidate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.bayes-ball {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #d4af37;
+  color: #0b132b;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+/* Multi-Factor Score Bars */
+.mf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.mf-table th {
+  text-align: left;
+  padding: 10px;
+  color: #a0aec0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+}
+
+.mf-table td {
+  padding: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mf-bar-wrap {
+  background: rgba(255, 255, 255, 0.1);
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 4px;
+  width: 100%;
+}
+
+.mf-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #d4af37, #2ecc71);
+}
+
+/* Wheeling Compressed Output */
+.wheel-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.wheel-card {
+  background: rgba(11, 19, 43, 0.7);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wheel-balls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-quant-gold {
+  background: linear-gradient(135deg, #d4af37, #b8860b);
+  color: #0b132b;
+  font-weight: 800;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.btn-quant-gold:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+}
+
+@media (max-width: 600px) {
+  .quant-card {
+    padding: 16px;
+  }
+  .ev-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Quant Helper Accordion & Comparison Table */
+.quant-help-toggle {
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: #f1c40f;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  margin-top: 14px;
+}
+
+.quant-help-toggle:hover {
+  background: rgba(212, 175, 55, 0.25);
+  transform: translateY(-1px);
+}
+
+.quant-help-content {
+  display: none;
+  background: rgba(11, 19, 43, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #cbd5e1;
+}
+
+.quant-help-content.open {
+  display: block;
+  animation: quantFadeIn 0.25s ease-out;
+}
+
+@keyframes quantFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Feature Comparison Table */
+.quant-comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.quant-comp-table th {
+  background: rgba(212, 175, 55, 0.15);
+  color: #f1c40f;
+  padding: 12px;
+  text-align: left;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  font-weight: 700;
+}
+
+.quant-comp-table td {
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(11, 19, 43, 0.6);
+}
+
+.quant-comp-table tr:hover td {
+  background: rgba(28, 37, 65, 0.8);
+}
+
+.quant-step-box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.quant-step-card {
+  background: rgba(11, 19, 43, 0.7);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 10px;
+  padding: 16px;
+  position: relative;
+}
+
+.quant-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #d4af37;
+  color: #0b132b;
+  font-weight: 900;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.quant-step-title {
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.quant-step-desc {
+  font-size: 12px;
+  color: #a0aec0;
+  line-height: 1.6;
+}

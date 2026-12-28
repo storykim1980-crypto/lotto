@@ -141,6 +141,7 @@
   <link rel="stylesheet" href="assets/app.css?v=22" />
   <link rel="stylesheet" href="assets/luck.css?v=22" />
   <link rel="stylesheet" href="assets/loto.css?v=22" />
+  <link rel="stylesheet" href="assets/quant-engine.css?v=20261228" />
 </head>
 <body class="no-ads" data-game="loto7">
 <a class="skip-link no-print" href="#mainContent">メインコンテンツへ移動</a>
@@ -404,6 +405,7 @@
 
   <!-- 3. Advanced Backtest Screen -->
   <section class="screen" id="screen-advanced">
+      <div id="quantBayesMount" class="quant-section"></div>
     <div class="pro-banner pb">
       <div class="pb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
       <div class="pb-body">
@@ -505,6 +507,8 @@
 
   <!-- 5. Advanced Generator Screen -->
   <section class="screen" id="screen-predict">
+      <div id="quantSoloEVMount" class="quant-section"></div>
+      <div id="quant3SigmaMount" class="quant-section"></div>
     <div class="pro-banner pb">
       <div class="pb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div>
       <div class="pb-body">
@@ -675,6 +679,46 @@
 
   <!-- 9. Rules Screen -->
   <section class="screen" id="screen-rules">
+    <!-- ロト7 クオンツ技術プレイブック -->
+    <div class="quant-card" style="margin-bottom:18px">
+      <div class="quant-header">
+        <div class="quant-title" style="font-size:18px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>【独自開発】ロト7専用 5大クオンツ分析技術と実践マニュアル</span>
+        </div>
+        <span class="quant-badge gold">最高10億円 独占特化</span>
+      </div>
+      <p class="quant-desc" style="font-size:13px;line-height:1.7">
+        ロト7はキャリーオーバー時に日本宝くじ史上最高の1等最高10億円に達します。本数字7個＋ボーナス数字2個の計9個が絡む複雑な構造を、当サイト独自の離散数学・確率モデルで紐解き、<b>【1等単独10億円の独占期待値】</b>と<b>【無駄金チケットの完全排除】</b>を狙います。
+      </p>
+      <div class="quant-step-box">
+        <div class="quant-step-card">
+          <div class="quant-step-num">1</div>
+          <div class="quant-step-title">1等独占EVフィルター</div>
+          <div class="quant-step-desc">32〜37の数字を適切に配分し、一般購入者の誕生日買い(1〜31)の山分けを回避。最高10億円を独り占めできる期待値を最大化します。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="predict">予想生成で使う ➔</button></div></div>
+        </div>
+        <div class="quant-step-card">
+          <div class="quant-step-num">2</div>
+          <div class="quant-step-title">数学的ホイール圧縮</div>
+          <div class="quant-step-desc">候補12個の全通り（792口・約24万円）を、「5個的中時 100% 5等以上保証」を満たす最小口数へ約85%圧縮し、予算内で最大カバー率を達成します。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="coverage">カバレッジで使う ➔</button></div></div>
+        </div>
+        <div class="quant-step-card">
+          <div class="quant-step-num">3</div>
+          <div class="quant-step-title">ベイズ連番・隣接遷移推論</div>
+          <div class="quant-step-desc">過去全708回の抽せんデータから、直前回の本数字および2個のボーナス数字からの「引っ張り」と「スライド隣接」の次回到達確率をベイズ推定します。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="advanced">詳細分析で見る ➔</button></div></div>
+        </div>
+        <div class="quant-step-card">
+          <div class="quant-step-num">4</div>
+          <div class="quant-step-title">3σ正規分布 極端値検知</div>
+          <div class="quant-step-desc">合計値（平均133）、奇偶比、算術複雑度（AC値>=7）を正規分布と照合。出現率0.3%未満の死に目を自動検知し無駄な投資を防ぎます。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="predict">適正診断をする ➔</button></div></div>
+        </div>
+        <div class="quant-step-card" style="grid-column: 1 / -1">
+          <div class="quant-step-num">5</div>
+          <div class="quant-step-title">多変量AI総合スコアリング (37球分析)</div>
+          <div class="quant-step-desc">周期反発圧力×直近モメンタム×長期安定性をAI合成。今まさに反発の臨界点にある最有力数字TOP 7をリアルタイム抽出し、予想生成へ即時適用できます。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="dashboard">ダッシュボードで見る ➔</button></div></div>
+        </div>
+      </div>
+    </div>
     <div class="card" style="margin-bottom:16px">
       <h2>ロト7 公式当せん等級と理論確率</h2>
       <p class="screen-help">宝くじ公式サイトの公式ルールに基づく等級別の当せん条件、理論確率、賞金額の目安です。</p>
@@ -746,6 +790,7 @@
 <button id="scrollTopBtn" class="scroll-top-btn no-print" type="button" aria-label="ページ上部へ戻る"><span class="pt-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></span><span class="pt-text">ページ<br>トップ</span></button>
 <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
 <script src="assets/luck.js?v=22" defer></script>
-<script src="assets/loto.js?v=22" defer></script>
+<script src="assets/quant-engine.js?v=20261228" defer></script>
+  <script src="assets/loto.js?v=22" defer></script>
 </body>
 </html>

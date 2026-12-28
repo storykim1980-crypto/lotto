@@ -151,7 +151,7 @@ function dataFreshnessHTML(r){
   return `<div class="freshness-ok">${'最新回基準です。ただし購入・換金前には公式発表をご確認ください。'}${meta}${link}</div>`;
 }
 
-function renderAll(){state.stats=computeStats(state.data); renderSummary(); renderDataQuality(); renderDataTable(); renderStats(); renderAdvanced(); renderExpert(); renderMethodLab(); renderPredictAux(); renderCoverageDefault(); renderCheckOptions(); renderPrintList();}
+function renderAll(){state.stats=computeStats(state.data); renderSummary(); renderDataQuality(); renderDataTable(); renderStats(); renderAdvanced(); renderExpert(); renderMethodLab(); renderPredictAux(); renderCoverageDefault(); renderCheckOptions(); renderPrintList(); renderQuantModules();}
 function renderDrawRoundBar(){
   const bar=$('drawRoundBar'); if(!bar||!state.data.length) return;
   const recent=state.data.slice(-6).reverse();
@@ -641,6 +641,10 @@ function sortGeneratedForDisplay(){
   const sorters={scoreDesc:(a,b)=>b.score-a.score,sumAsc:(a,b)=>sum(a.nums)-sum(b.nums),sumDesc:(a,b)=>sum(b.nums)-sum(a.nums),oddAsc:(a,b)=>oddCount(a.nums)-oddCount(b.nums),oddDesc:(a,b)=>oddCount(b.nums)-oddCount(a.nums)}; arr.sort(sorters[mode]||sorters.scoreDesc); return arr;
 }
 function renderGenerated(attempts=0, opts=null){
+  if(typeof QuantEngine!=="undefined" && state.generated && state.generated.length){
+    QuantEngine.renderSoloEVWidget("quantSoloEVMount", state.generated[0].nums, "miniloto");
+    QuantEngine.render3SigmaWidget("quant3SigmaMount", state.generated[0].nums, state.data, 31);
+  }
   const modeText=opts?($('genMode').selectedOptions?.[0]?.textContent||opts.mode):'';
   $('genInfo').innerHTML=opts?`${state.generated.length}口 · ${modeText} · 合計 ${opts.sumMin}-${opts.sumMax} · 試行 ${attempts.toLocaleString()}回`:'';
   const rows=sortGeneratedForDisplay();
@@ -779,3 +783,13 @@ document.addEventListener('DOMContentLoaded', boot);
     setupScrollTop();
   });
 })();
+
+
+function renderQuantModules(){
+  if(typeof QuantEngine==="undefined"||!state.data||!state.data.length) return;
+  QuantEngine.renderMultiFactorWidget("quantDashboardMount", state.data, 31);
+  QuantEngine.renderBayesWidget("quantBayesMount", state.data, 31);
+  const sample = (state.generated && state.generated.length) ? state.generated[0].nums : (state.picks && state.picks.length) ? state.picks[0] : (state.data[state.data.length-1]?.nums || [3,8,15,22,29]);
+  QuantEngine.renderSoloEVWidget("quantSoloEVMount", sample, "miniloto");
+  QuantEngine.render3SigmaWidget("quant3SigmaMount", sample, state.data, 31);
+}

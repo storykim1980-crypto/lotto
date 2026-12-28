@@ -659,6 +659,11 @@
       return;
     }
 
+    if (typeof QuantEngine !== "undefined" && state.generated.length) {
+      const ds = state.generated[0].split("").map(Number);
+      QuantEngine.renderSoloEVWidget("quantSoloEVMount", ds, CFG.key);
+    }
+
     container.innerHTML = state.generated.map((numStr, idx) => {
       const ds = numStr.split('').map(Number);
       const pt = patternType(ds);
@@ -891,6 +896,13 @@
     renderPattern();
     renderCheckOptions();
     renderDataTable();
+    renderQuantModules();
+  }
+
+  function renderQuantModules() {
+    if (typeof QuantEngine === "undefined" || !state.data || !state.data.length) return;
+    const sampleDigits = (state.generated && state.generated.length) ? state.generated[0].split("").map(Number) : (state.data[state.data.length - 1]?.num?.split("").map(Number) || [1, 9, 8]);
+    QuantEngine.renderSoloEVWidget("quantSoloEVMount", sampleDigits, CFG.key);
   }
 
   function bindEvents() {

@@ -10,6 +10,7 @@
   const MASTER_HASH = "b82c07d03af888190049fb48661bd951a7308c943b01b80db84e9a1b8c88f9a4";
   const SESSION_KEY = "miniloto_admin_session_v1";
   const AUDIT_KEY = "miniloto_admin_audit_log_v1";
+  const EDITED_DATASETS_KEY = "miniloto_admin_edited_datasets_v1";
 
   // State
   const state = {
@@ -126,11 +127,13 @@
         fetch('../data/numbers_last_updated.json?t=' + t).then(r => r.json()).catch(() => null)
       ]);
 
-      state.datasets.miniloto = miniRes;
-      state.datasets.loto6 = l6Res;
-      state.datasets.loto7 = l7Res;
-      state.datasets.numbers3 = n3Res;
-      state.datasets.numbers4 = n4Res;
+      // Check if admin has saved local edits
+      const savedEdits = JSON.parse(localStorage.getItem(EDITED_DATASETS_KEY) || '{}');
+      state.datasets.miniloto = savedEdits.miniloto || miniRes;
+      state.datasets.loto6 = savedEdits.loto6 || l6Res;
+      state.datasets.loto7 = savedEdits.loto7 || l7Res;
+      state.datasets.numbers3 = savedEdits.numbers3 || n3Res;
+      state.datasets.numbers4 = savedEdits.numbers4 || n4Res;
       state.meta.miniloto = metaMini;
       state.meta.loto = metaLoto;
       state.meta.numbers = metaNum;
@@ -277,6 +280,27 @@
     $('dataManagerCount').textContent = `表示中: ${rows.length} / 全 ${data.length} 件`;
   }
 
+
+  function saveEditedDatasets() {
+    try {
+      localStorage.setItem(EDITED_DATASETS_KEY, JSON.stringify(state.datasets));
+    } catch (e) {
+      console.warn('localStorage save failed:', e);
+    }
+  }
+
+  function downloadJsonFile(filename, data) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   // Edit Draw Modal Action
   window.adminEditDraw = function(game, drawNum) {
     const item = (state.datasets[game] || []).find(r => r.draw === drawNum);
@@ -307,9 +331,10 @@
     }
 
     item.date = newDate.trim();
+    saveEditedDatasets();
     addAudit(`抽せんデータ編集`, `${game.toUpperCase()} 第${drawNum}回 を修正更新`);
     renderDataTable();
-    alert(`第${drawNum}回 データを正常に更新しました。`);
+    alert(`第${drawNum}回 データを正常に更新・保存しました。\n本番サイトに反映するには、「修正後JSONをダウンロード」ボタンを押して出力したファイルを data/ フォルダへ上書きしてください。`);
   };
 
   // 3. CSV Upload Processor
@@ -410,23 +435,29 @@
       }
     }
 
+    function checkSeq(data, expectedTotal) {
+      if (!Array.isArray(data) || data.length !== expectedTotal) return false;
+      const draws = data.map(d => Number(d.draw));
+      return Math.min(...draws) === 1 && Math.max(...draws) === expectedTotal && new Set(draws).size === expectedTotal;
+    }
+
     // 1. Miniloto checks
     const mini = state.datasets.miniloto;
-    check('ミニロト: 全1,418回 欠損なし連番検証', mini.length === 1418 && mini[0].draw === 1418 && mini[mini.length - 1].draw === 1);
+    check('ミニロト: 全1,418回 欠損なし連番検証', checkSeq(mini, 1418));
     check('ミニロト: 回号重複ゼロ検証', new Set(mini.map(d => d.draw)).size === mini.length);
     check('ミニロト: 本数字 5個 (1〜31) 昇順範囲検証', mini.every(d => d.nums.length === 5 && d.nums.every(n => n >= 1 && n <= 31)));
     check('ミニロト: ボーナス数字 (1〜31) 本数字非重複検証', mini.every(d => d.bonus >= 1 && d.bonus <= 31 && !d.nums.includes(d.bonus)));
 
     // 2. Loto 6 checks
     const l6 = state.datasets.loto6;
-    check('ロト6: 全2,166回 欠損なし連番検証', l6.length === 2166 && l6[0].draw === 2166 && l6[l6.length - 1].draw === 1);
+    check('ロト6: 全2,166回 欠損なし連番検証', checkSeq(l6, 2166));
     check('ロト6: 回号重複ゼロ検証', new Set(l6.map(d => d.draw)).size === l6.length);
     check('ロト6: 本数字 6個 (1〜43) 昇順範囲検証', l6.every(d => d.nums.length === 6 && d.nums.every(n => n >= 1 && n <= 43)));
     check('ロト6: ボーナス数字 (1〜43) 本数字非重複検証', l6.every(d => d.bonus >= 1 && d.bonus <= 43 && !d.nums.includes(d.bonus)));
 
     // 3. Loto 7 checks
     const l7 = state.datasets.loto7;
-    check('ロト7: 全708回 欠損なし連番検証', l7.length === 708 && l7[0].draw === 708 && l7[l7.length - 1].draw === 1);
+    check('ロト7: 全708回 欠損なし連番検証', checkSeq(l7, 708));
     check('ロト7: 回号重複ゼロ検証', new Set(l7.map(d => d.draw)).size === l7.length);
     check('ロト7: 本数字 7個 (1〜37) 昇順範囲検証', l7.every(d => d.nums.length === 7 && d.nums.every(n => n >= 1 && n <= 37)));
     check('ロト7: ボーナス数字 2個 (1〜37) 本数字非重複検証', l7.every(d => Array.isArray(d.bonus) && d.bonus.length === 2 && d.bonus.every(b => b >= 1 && b <= 37 && !d.nums.includes(b))));
@@ -434,9 +465,9 @@
     // 4. Numbers 3 & 4 checks
     const n3 = state.datasets.numbers3;
     const n4 = state.datasets.numbers4;
-    check('ナンバーズ3: 全7,143回 欠損なし連番検証', n3.length === 7143 && n3[0].draw === 7143 && n3[n3.length - 1].draw === 1);
+    check('ナンバーズ3: 全7,143回 欠損なし連番検証', checkSeq(n3, 7143));
     check('ナンバーズ3: 3桁 (000〜999) 形式検証', n3.every(d => /^\d{3}$/.test(String(d.num))));
-    check('ナンバーズ4: 全7,143回 欠損なし連番検証', n4.length === 7143 && n4[0].draw === 7143 && n4[n4.length - 1].draw === 1);
+    check('ナンバーズ4: 全7,143回 欠損なし連番検証', checkSeq(n4, 7143));
     check('ナンバーズ4: 4桁 (0000〜9999) 形式検証', n4.every(d => /^\d{4}$/.test(String(d.num))));
 
     // Render results
@@ -584,8 +615,8 @@
 
   // 11. System Health
   function renderSystemHealth() {
-    if ($('healthPagesStatus')) $('healthPagesStatus').textContent = 'Cloudflare Pages (Active)';
-    if ($('healthHostingCost')) $('healthHostingCost').textContent = '¥0 / 月 (完全無料枠内運用)';
+    if ($('healthPagesStatus')) $('healthPagesStatus').textContent = 'GitHub Pages (Active)';
+    if ($('healthHostingCost')) $('healthHostingCost').textContent = '¥0 / 月 (GitHub Pages 完全無料)';
     if ($('healthTotalDraws')) $('healthTotalDraws').textContent = (state.datasets.miniloto.length + state.datasets.loto6.length +
                                          state.datasets.loto7.length + state.datasets.numbers3.length +
                                          state.datasets.numbers4.length).toLocaleString() + ' 回';
@@ -610,6 +641,18 @@
     // CSV
     $('processUploadBtn').addEventListener('click', processCsvUpload);
     $('exportCsvBtn').addEventListener('click', exportActiveCsv);
+    $('downloadJsonBtn')?.addEventListener('click', () => {
+      const game = $('selectDataGame').value;
+      const filename = game === 'miniloto' ? 'results.json' : `${game}.json`;
+      downloadJsonFile(filename, state.datasets[game]);
+      addAudit('JSONダウンロード', `${filename} ダウンロード (全${state.datasets[game].length}件)`);
+    });
+    $('resetServerDataBtn')?.addEventListener('click', () => {
+      if (confirm('管理者のローカル修正データを破棄し、サーバーの元データに戻しますか？')) {
+        localStorage.removeItem(EDITED_DATASETS_KEY);
+        location.reload();
+      }
+    });
 
     // Validation
     $('runValidationBtn').addEventListener('click', runFullValidation);

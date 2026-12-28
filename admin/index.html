@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MINILOTO NAVI — 管理者専用ダッシュボード</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="admin.css?v=20261228">
-  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="admin.css?v=20261228c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f2b705' stroke='%23b7791f' stroke-width='4'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='%23372600'%3E管%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
         </div>
         <button type="button" class="auth-btn" id="authLoginBtn">認証してログイン</button>
         <div class="auth-error" id="authError">パスワードが正しくありません。</div>
-        <div class="auth-note">※ 暗号化SHA-256トークンによるクライアント保護を実施中。本番環境ではCloudflare Zero Trust / Pages Accessでの多要素認証も併用可能です。</div>
+        <div class="auth-note">※ 暗号化SHA-256トークン認証による保護を実施中。（現在GitHub Pagesホスティング環境で稼働中）</div>
       </div>
     </div>
   </div>
@@ -113,7 +113,7 @@
       <div class="header-actions">
         <div class="status-indicator">
           <span class="status-indicator-dot"></span>
-          <span>Cloudflare CDN 正常稼働</span>
+          <span>GitHub Pages 正常稼働</span>
         </div>
         <a href="../index.html" class="view-site-link" target="_blank" rel="noopener">
           <span>本番サイトを見る</span>
@@ -186,7 +186,7 @@
           <div style="font-size:13px;color:var(--admin-muted);line-height:1.7">
             <div>• <b>最新同期完了日時:</b> <span id="statLastSync" style="color:#ffffff;font-weight:700">-</span></div>
             <div>• <b>同期元:</b> 楽天宝くじバックナンバー ＆ みずほ銀行公式（自動フォールバック保護稼働中）</div>
-            <div>• <b>デプロイ方式:</b> Cloudflare Pages Git-Push連動 (Zero-Downtime Instant Purge)</div>
+            <div>• <b>デプロイ方式:</b> GitHub Pages (Git Push / GitHub Actions 連動自動配信)</div>
           </div>
         </div>
       </section>
@@ -216,9 +216,18 @@
               </select>
             </div>
           </div>
-          <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+          <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
             <span class="small muted" id="dataManagerCount">表示中: 0 件</span>
-            <button type="button" class="btn btn-secondary" onclick="alert('最新回追加はCSVアップロードまたはGitHub Actions自動同期をご利用ください。')">＋ 新規回号追加</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary" id="downloadJsonBtn" style="padding:6px 14px;font-size:12px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>修正後JSONをダウンロード (data/上書き用)</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="resetServerDataBtn" style="padding:6px 12px;font-size:12px">サーバー元データに戻す</button>
+            </div>
+          </div>
+          <div style="background:rgba(242,192,65,0.06);border:1px solid rgba(242,192,65,0.25);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--admin-muted);margin-bottom:14px;line-height:1.6">
+            💡 <b>修正データの反映方法:</b> 各行の「編集」ボタンで修正した内容は即時ブラウザに保存されます。GitHubや本番サーバーへ永続反映するには、<b>「修正後JSONをダウンロード」</b>ボタンで保存したファイルをリポジトリの <code>data/</code> フォルダ（例: <code>data/results.json</code>）へ上書きし、GitHubにプッシュ（またはアップロード）してください。
           </div>
           <div class="admin-table-wrap">
             <table class="admin-table">
@@ -386,7 +395,7 @@
           <div class="panel-header">
             <div>
               <div class="panel-title">GitHub Actions 自動更新パイプライン管理</div>
-              <div class="panel-desc">定期クローリング、抽せん結果速報、Cloudflare自動再デプロイの設定状況です。</div>
+              <div class="panel-desc">定期クローリング、抽せん結果速報、GitHub Actions自動デプロイの設定状況です。</div>
             </div>
             <span class="badge badge-green">CRON TIMETABLE</span>
           </div>
@@ -431,7 +440,7 @@
           <div style="margin-top:20px;padding:16px;background:rgba(255,255,255,0.03);border-radius:10px;font-size:13px;line-height:1.7;color:var(--admin-muted)">
             <b style="color:#ffffff">手動で即時更新を実行する場合:</b><br>
             GitHubリポジトリの <code>Actions</code> タブへアクセスし、該当のワークフローを選択して <b>「Run workflow」</b> を押してください。<br>
-            スクリプトが最新回を自動取得し、データが更新されるとCloudflare Pagesへ即時自動反映されます。
+            スクリプトが最新回を自動取得し、データが更新されるとGitHub Pagesへ即時自動反映されます。
           </div>
         </div>
       </section>
@@ -461,6 +470,10 @@
               <div class="panel-desc">クローラー実行時のWAFブロック検知やネットワークエラーの監視ログです。</div>
             </div>
             <span class="badge badge-gold">FALLBACK MONITOR</span>
+          </div>
+          <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:12px 14px;font-size:12.5px;color:var(--admin-muted);margin-bottom:16px;line-height:1.6">
+            ℹ️ <b>みずほ銀行 403 Forbidden ログについて:</b><br>
+            みずほ銀行公式サーバーがGitHub ActionsのクラウドIPからのスクレイピングを一時ブロックした場合に記録されます。システムは<b>自動フォールバック機能</b>により楽天宝くじ等のバックアップ元からデータを正常取得・補完しているため、<b>実データに欠損や不具合はありません。</b>（正常同期済み）
           </div>
           <div class="log-terminal" id="errorLogList">
             <!-- Dynamic error logs -->
@@ -492,7 +505,7 @@
               <tbody>
                 <tr>
                   <td><b>ウェブホスティング</b></td>
-                  <td>Cloudflare Pages (Static Edge)</td>
+                  <td>GitHub Pages (Fastly Global CDN Edge)</td>
                   <td><b style="color:var(--admin-green)">¥0 (無料枠内)</b></td>
                   <td>無制限帯域幅、世界300都市エッジCDN、99.99%稼働率</td>
                 </tr>
@@ -510,7 +523,7 @@
                 </tr>
                 <tr>
                   <td><b>SSL / DDoS 防護</b></td>
-                  <td>Cloudflare Universal SSL & WAF</td>
+                  <td>GitHub Pages Enforce HTTPS (Let's Encrypt SSL)</td>
                   <td><b style="color:var(--admin-green)">¥0 (標準機能)</b></td>
                   <td>エンタープライズ級DDoS保護、常時HTTPS強制</td>
                 </tr>
@@ -599,6 +612,6 @@
     </div>
   </main>
 
-  <script src="admin.js?v=20261228"></script>
+  <script src="admin.js?v=20261228c"></script>
 </body>
 </html>

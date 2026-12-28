@@ -730,6 +730,11 @@
       return;
     }
 
+    if (typeof QuantEngine !== "undefined" && state.generated.length) {
+      QuantEngine.renderSoloEVWidget("quantSoloEVMount", state.generated[0], CFG.key);
+      QuantEngine.render3SigmaWidget("quant3SigmaMount", state.generated[0], state.data, CFG.maxBall);
+    }
+
     container.innerHTML = state.generated.map((nums, idx) => {
       const sVal = sumArr(nums);
       const odd = countOdd(nums);
@@ -1035,6 +1040,18 @@
     renderExpert();
     renderCheckOptions();
     renderDataTable();
+    renderQuantModules();
+  }
+
+  function renderQuantModules() {
+    if (typeof QuantEngine === "undefined" || !state.data || !state.data.length) return;
+    const maxBall = CFG.maxBall;
+    const gameType = CFG.key;
+    QuantEngine.renderMultiFactorWidget("quantDashboardMount", state.data, maxBall);
+    QuantEngine.renderBayesWidget("quantBayesMount", state.data, maxBall);
+    const sample = (state.generated && state.generated.length) ? state.generated[0] : (state.data[state.data.length - 1]?.nums || [1, 10, 20, 30, 40, 42]);
+    QuantEngine.renderSoloEVWidget("quantSoloEVMount", sample, gameType);
+    QuantEngine.render3SigmaWidget("quant3SigmaMount", sample, state.data, maxBall);
   }
 
   function bindEvents() {

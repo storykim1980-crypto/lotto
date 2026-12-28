@@ -151,6 +151,7 @@
   <link rel="stylesheet" href="assets/tokens.css?v=22" />
   <link rel="stylesheet" href="assets/app.css?v=22" />
   <link rel="stylesheet" href="assets/numbers.css?v=22" />
+  <link rel="stylesheet" href="assets/quant-engine.css?v=20261228" />
   <link rel="stylesheet" href="assets/luck.css?v=22" />
 </head>
 <body class="no-ads" data-game="numbers4">
@@ -494,6 +495,7 @@
 
   <!-- 5. Advanced Generator Screen -->
   <section class="screen" id="screen-predict">
+      <div id="quantSoloEVMount" class="quant-section"></div>
     <div class="pro-banner pb">
       <div class="pb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div>
       <div class="pb-body">
@@ -638,6 +640,41 @@
 
   <!-- 8. Rules Screen -->
   <section class="screen" id="screen-rules">
+    <!-- ナンバーズ4 クオンツ技術プレイブック -->
+    <div class="quant-card" style="margin-bottom:18px">
+      <div class="quant-header">
+        <div class="quant-title" style="font-size:18px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>【独自開発】ナンバーズ4専用 クオンツ配当最適化と実践マニュアル</span>
+        </div>
+        <span class="quant-badge gold">ストレート100万円 独占特化</span>
+      </div>
+      <p class="quant-desc" style="font-size:13px;line-height:1.7">
+        ナンバーズ4の理論ストレート当せん金は約100万円ですが、「7777」「1234」「1122」等の人気パターンに集中すると受取額が数十万円も目減りします。当サイトの定量的アルゴリズムで<b>【高配当独占ストレート】</b>を戦略的に狙います。
+      </p>
+      <div class="quant-step-box">
+        <div class="quant-step-card">
+          <div class="quant-step-num">1</div>
+          <div class="quant-step-title">ストレート高配当EV最適化</div>
+          <div class="quant-step-desc">4桁ゾロ目や連続数字などの人気集中を逆算判定。100万円超の満額配当を狙える期待値の高い4桁の組み合わせを優先生成します。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="predict">予想生成で使う ➔</button></div></div>
+        </div>
+        <div class="quant-step-card">
+          <div class="quant-step-num">2</div>
+          <div class="quant-step-title">4桁合計値 ベルカーブ診断</div>
+          <div class="quant-step-desc">4桁の数字合計値（0〜36、中央値18.0）の正規分布曲線を解析。出現率1%未満の「絶対に買ってはいけない極端値」を事前に検知・排除します。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="predict">適正診断をする ➔</button></div></div>
+        </div>
+        <div class="quant-step-card">
+          <div class="quant-step-num">3</div>
+          <div class="quant-step-title">5大パターン出現サイクル</div>
+          <div class="quant-step-desc">シングル（50.4%）、ダブル（43.2%）、ダブルダブル（2.7%）、トリプル（3.6%）、クアッド（0.1%）の統計分布から次回の最適パターンを判定します。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="pattern">パターン分析を見る ➔</button></div></div>
+        </div>
+        <div class="quant-step-card">
+          <div class="quant-step-num">4</div>
+          <div class="quant-step-title">桁別ベイズ遷移マトリクス</div>
+          <div class="quant-step-desc">千・百・十・一の各桁について、直前回からの数字の引っ張り率やスライド率をベイズ推定し、各桁の有力数字を客観的に絞り込みます。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="advanced">詳細分析で見る ➔</button></div></div>
+        </div>
+      </div>
+    </div>
     <div class="card" style="margin-bottom:16px">
       <h2>ナンバーズ4 公式申込タイプと理論確率</h2>
       <p class="screen-help">宝くじ公式サイトの公式ルールに基づく申込タイプ別の当せん条件と理論確率、賞金目安です。</p>
@@ -704,6 +741,7 @@
 <button id="scrollTopBtn" class="scroll-top-btn no-print" type="button" aria-label="ページ上部へ戻る"><span class="pt-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></span><span class="pt-text">ページ<br>トップ</span></button>
 <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
 <script src="assets/luck.js?v=22" defer></script>
-<script src="assets/numbers.js?v=22" defer></script>
+<script src="assets/quant-engine.js?v=20261228" defer></script>
+  <script src="assets/numbers.js?v=22" defer></script>
 </body>
 </html>

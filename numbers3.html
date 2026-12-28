@@ -151,6 +151,7 @@
   <link rel="stylesheet" href="assets/tokens.css?v=22" />
   <link rel="stylesheet" href="assets/app.css?v=22" />
   <link rel="stylesheet" href="assets/numbers.css?v=22" />
+  <link rel="stylesheet" href="assets/quant-engine.css?v=20261228" />
   <link rel="stylesheet" href="assets/luck.css?v=22" />
 </head>
 <body class="no-ads" data-game="numbers3">
@@ -494,6 +495,7 @@
 
   <!-- 5. Advanced Generator Screen -->
   <section class="screen" id="screen-predict">
+      <div id="quantSoloEVMount" class="quant-section"></div>
     <div class="pro-banner pb">
       <div class="pb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div>
       <div class="pb-body">
@@ -638,6 +640,41 @@
 
   <!-- 8. Rules Screen -->
   <section class="screen" id="screen-rules">
+    <!-- ナンバーズ3 クオンツ技術プレイブック -->
+    <div class="quant-card" style="margin-bottom:18px">
+      <div class="quant-header">
+        <div class="quant-title" style="font-size:18px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>【独自開発】ナンバーズ3専用 クオンツ配当最適化と実践マニュアル</span>
+        </div>
+        <span class="quant-badge gold">ストレート高配当特化</span>
+      </div>
+      <p class="quant-desc" style="font-size:13px;line-height:1.7">
+        ナンバーズ3は「777」「123」などの人気数字に一般購入者が集中すると、ストレート当せん金が本来の約10万円から1万円台に激減してしまいます。当サイトでは<b>【高配当独占最適化】</b>と<b>【パターン別遷移解析】</b>で投資回収率の極大化を支援します。
+      </p>
+      <div class="quant-step-box">
+        <div class="quant-step-card">
+          <div class="quant-step-num">1</div>
+          <div class="quant-step-title">高配当独占EV最適化</div>
+          <div class="quant-step-desc">ゾロ目や単純並び順など、購入者が殺到して配当金が暴落する数字パターンを逆算警告。当せん時に10万円超の高額配当が期待できる数字を選定します。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="predict">予想生成で使う ➔</button></div></div>
+        </div>
+        <div class="quant-step-card">
+          <div class="quant-step-num">2</div>
+          <div class="quant-step-title">3桁合計値 ベルカーブ診断</div>
+          <div class="quant-step-desc">3桁の数字合計値（0〜27、中央値13.5）の理論的正規分布を解析。出現率が極端に低い合計値（5未満や23以上）を検知し無駄買いを防ぎます。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="predict">適正診断をする ➔</button></div></div>
+        </div>
+        <div class="quant-step-card">
+          <div class="quant-step-num">3</div>
+          <div class="quant-step-title">3大パターン出現サイクル</div>
+          <div class="quant-step-desc">シングル（71.8%）、ダブル（27.4%）、トリプル（0.8%）の過去7,143回実績と現在の連続未出現回数を照合し、次回狙うべきパターンを推奨します。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="pattern">パターン分析を見る ➔</button></div></div>
+        </div>
+        <div class="quant-step-card">
+          <div class="quant-step-num">4</div>
+          <div class="quant-step-title">桁別ベイズ遷移マトリクス</div>
+          <div class="quant-step-desc">百の位・十の位・一の位それぞれについて、直前回からの数字の引っ張り率やスライド率を個別に計算し、各桁の最有力数字を導き出します。<div style="margin-top:10px"><button type="button" class="btn-quant-gold" data-goto="advanced">詳細分析で見る ➔</button></div></div>
+        </div>
+      </div>
+    </div>
     <div class="card" style="margin-bottom:16px">
       <h2>ナンバーズ3 公式申込タイプと理論確率</h2>
       <p class="screen-help">宝くじ公式サイトの公式ルールに基づく申込タイプ別の当せん条件と理論確率、賞金目安です。</p>
@@ -704,6 +741,7 @@
 <button id="scrollTopBtn" class="scroll-top-btn no-print" type="button" aria-label="ページ上部へ戻る"><span class="pt-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></span><span class="pt-text">ページ<br>トップ</span></button>
 <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
 <script src="assets/luck.js?v=22" defer></script>
-<script src="assets/numbers.js?v=22" defer></script>
+<script src="assets/quant-engine.js?v=20261228" defer></script>
+  <script src="assets/numbers.js?v=22" defer></script>
 </body>
 </html>
