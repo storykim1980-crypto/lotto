@@ -15,7 +15,12 @@ function clone(o){return JSON.parse(JSON.stringify(o))}
 function saveData(){try{localStorage.setItem(LS_KEY, JSON.stringify(state.data));}catch(e){}}
 function localRows(){try{const raw=localStorage.getItem(LS_KEY); if(raw){return normalizeData(JSON.parse(raw));}}catch(e){} return []}
 function mergeRows(base, extra){return normalizeData([...(base||[]), ...(extra||[])])}
-function loadData(){return mergeRows(DEFAULT_DATA, localRows())}
+function loadData(){
+  if((!DEFAULT_DATA || !DEFAULT_DATA.length) && typeof window !== 'undefined' && Array.isArray(window.MINILOTO_FALLBACK_DATA) && window.MINILOTO_FALLBACK_DATA.length){
+    DEFAULT_DATA = normalizeData(window.MINILOTO_FALLBACK_DATA);
+  }
+  return mergeRows(DEFAULT_DATA, localRows());
+}
 function loadFallbackScript(){
   return new Promise((resolve)=>{
     if(Array.isArray(window.MINILOTO_FALLBACK_DATA) && window.MINILOTO_FALLBACK_DATA.length){
@@ -834,9 +839,11 @@ async function boot(){
   state.data=loadData(); state.picks=loadPicks();
   document.body.classList.add('no-ads');
   bindEvents();
-  if(state.data.length){ renderAll(); }
+  if(state.data.length){
+    state.stats=computeStats(state.data);
+    renderAll();
+  }
   await refreshRemoteData();
-  
 }
 document.addEventListener('DOMContentLoaded', boot);
 

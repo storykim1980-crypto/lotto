@@ -1185,17 +1185,24 @@
 
   async function boot() {
     bindEvents();
+    if (window.LOTO_FALLBACK_DATA?.[GAME] && window.LOTO_FALLBACK_DATA[GAME].length) {
+      state.data = window.LOTO_FALLBACK_DATA[GAME];
+      try { renderAll(); } catch (err) { console.error("renderAll error:", err); }
+    }
     let rows = [];
     try {
       const res = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
       if (res.ok) rows = await res.json();
     } catch (e) {}
-    if (!rows.length) {
-      rows = await loadFallback();
-    }
-    state.data = rows;
-    if (state.data.length) {
+    if (rows && rows.length) {
+      state.data = rows;
       try { renderAll(); } catch (err) { console.error("renderAll error:", err); }
+    } else if (!state.data || !state.data.length) {
+      rows = await loadFallback();
+      state.data = rows;
+      if (state.data.length) {
+        try { renderAll(); } catch (err) { console.error("renderAll error:", err); }
+      }
     }
   }
 
